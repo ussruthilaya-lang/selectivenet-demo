@@ -26,11 +26,16 @@ If it does, is it because the abstain head is a better selector, or only because
 
 ## What we show
 
-1. **Reproduction** of the SelectiveNet mechanism (shared body, prediction / selection / auxiliary heads, coverage-penalised loss) on CIFAR-10.
-2. **Fair comparison** at matched coverage: risk–coverage curves, a table with confidence intervals, and a diagnostic that separates "better selector" from "better features".
-3. **Interactive demo**: move a coverage slider and see which images each method accepts or rejects, how risk changes, and a grid of the hard cases.
-4. **Extension**: add noise, blur or occlusion and watch confidence, selection score and the accept/abstain decision change, a small analogue of the uncertainty a camera-based system meets in the real world.
-5. **Honest assessment** of what the paper does and does not establish (see the limitations below).
+An interactive web page ([`docs/`](docs/)) that lets you **look inside the model**, plus a critical assessment of the paper:
+
+1. **The decision:** move a coverage slider and watch thousands of CIFAR-10 images light up (answered) or dim (refused), with live coverage and risk for both methods.
+2. **Inside the model:** click any image to see what each part of the network computed (class probabilities, selection score, confidence) and why the two methods decided differently.
+3. **Is it better?** Risk–coverage curves and a comparison at matched coverage with confidence intervals, including a diagnostic that separates "better abstain head" from "better features".
+4. **What messes it up:** which classes get refused, where mistakes slip through, which class pairs get confused.
+5. **When the image gets worse:** blur, noise and occlusion, and how the accept/refuse decision reacts (our extension).
+6. **Challenging the paper:** the questions a skeptic would ask ("why not just train longer?", "why not just threshold confidence?", "is the gain noise?", "is refusing worth its cost?"), each answered with our own evidence, including where the paper does *not* hold up.
+
+Training stays in notebooks/Colab; the page only loads the saved results, so it needs no GPU and no server.
 
 ## Why it matters
 
@@ -40,22 +45,28 @@ Knowing how to build and evaluate that behaviour, and when a learned abstain mec
 is a practical part of deploying deep learning responsibly. The same coverage-vs-risk trade-off applies to any classifier with a human fallback.
 
 ## Try it
-Open **`demo.ipynb`** in Colab (a CPU runtime is fine) and run all cells. It installs the repo itself and loads pre-computed results, so there is no training and no GPU.
-For the full derivations (loss gradient, coverage guarantee) read **`explainer.ipynb`**.
+- **Web demo:** open the published page (link added once GitHub Pages is on) or run it locally:
+  ```bash
+  python -m http.server -d docs 8000      # then open http://localhost:8000
+  ```
+- **Colab fallback:** `demo.ipynb` (CPU runtime is fine).
+- **Full derivations (loss gradient, coverage guarantee):** `explainer.ipynb`.
 
 ## How it works
-Train once, save small result files, and have the demo load and plot them.
+Train once, save small result files, export them for the page.
 
 ```
-selectivenet.train  --(Colab GPU)-->  results/<tag>/{val,test}.npz  --->  demo.ipynb (CPU)
+selectivenet.train  --(Colab GPU)-->  results/<tag>/*.npz  --(selectivenet.export_web)-->  docs/data/  --->  web page (in the browser)
 ```
+Until real results exist, `python -m selectivenet.export_web --mock` builds **synthetic** data (the page shows a red MOCK banner) so the layout can be developed.
 
 ## Repo layout
 | Path | What | Owner |
 |---|---|---|
-| `demo.ipynb` | The interactive demo | Sruthilaya |
+| `docs/` | The web demo (static page: `index.html`, `core.js`, `app.js`, one script per panel in `docs/panels/`) | all (see PLAN.md) |
+| `demo.ipynb` | Colab fallback demo | Sruthilaya |
 | `explainer.ipynb` | Teaching workbook with derivations (Divya's original) | Divya |
-| `selectivenet/data.py, models.py, losses.py, train.py, outputs.py, demo_ui.py` | Pipeline and the coverage slider | Sruthilaya |
+| `selectivenet/data.py, models.py, losses.py, train.py, outputs.py, export_web.py` | Pipeline and web export | Sruthilaya |
 | `selectivenet/metrics.py, evaluate.py, plots.py` | Metrics, comparison table, risk–coverage curves, difficult-examples grid | Reina |
 | `selectivenet/corruptions.py, shift.py` | Corruption extension | Divya |
 | `notebooks/train_colab.ipynb` | Train one model on Colab and download the result files | |

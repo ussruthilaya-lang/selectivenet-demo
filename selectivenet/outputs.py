@@ -10,6 +10,7 @@ Results contract (the demo and everyone's code rely on this):
         sr       Softmax Response confidence max softmax(f)   (all models)
         g_logit  selection logit                              (SelectiveNet only)
         g        sigmoid(g_logit)                             (SelectiveNet only)
+        probs    softmax(f), shape (n, 10), float32            (all models; used by the web demo)
     results/<tag>/history.json   per-epoch training stats
     results/<tag>/meta.json      epochs, seed, target coverage, lambda, alpha, who trained it
 
@@ -43,6 +44,7 @@ def collect_outputs(model, batches, device="cpu"):
 
     probs = torch.cat(f_logits).double().softmax(1)   # float64: avoids ties among confident images
     res = {"y": torch.cat(ys).numpy(), "pred": probs.argmax(1).numpy(), "sr": probs.max(1).values.numpy()}
+    res["probs"] = probs.float().numpy()
     res["err"] = (res["pred"] != res["y"]).astype(float)
     if g_logits:
         res["g_logit"] = torch.cat(g_logits).double().numpy()

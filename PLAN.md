@@ -1,91 +1,103 @@
 # Project Plan & Status
 
-One file for both: each planned step has its status right next to it. Update only your own rows (avoids merge conflicts).
-**Status:** ⬜ not started · 🟡 in progress · ✅ done · 🔴 blocked (say why in Notes). When you finish something, put the date.
+One file for plan and status: each planned item has its status beside it. Edit only your own rows (avoids merge conflicts).
+**Status:** ⬜ not started · 🟡 in progress · ✅ done · 🔴 blocked (say why in Notes). Put the date when you finish something.
 
 ## The plan in one paragraph
-We train one ordinary classifier and three SelectiveNets (each with a different target coverage) on CIFAR-10, and save their outputs to small files.
-Then we compare the two ways of saying "I don't know" at the **same coverage**, show it in an interactive notebook that anyone can run without a GPU,
-and finally test what happens when images are blurred, noisy or blocked. The write-up explains the paper, what it proves, and what it doesn't.
+We train one ordinary classifier and three SelectiveNets on CIFAR-10 (training stays in notebooks/Colab) and save their outputs to small files.
+A **hosted web page** loads those files and lets anyone *see inside* the model: which images it answers or refuses, what it computed for each image,
+how it learned to refuse, and what makes it fail. The page also **argues against the paper**: it asks the hard questions a skeptic would
+("why not just train longer?", "why not just threshold confidence?") and answers each with our own evidence.
 
-**Roles:** Sruthilaya = lead (pipeline + demo) · Reina = main research question + results · Divya = corruption extension.
+**Two tiers, so we are safe first and impressive second:**
+- **Tier 1 (Core)** = everything the course asks for, kept simple. If only Tier 1 ships, we are complete.
+- **Tier 2 (Wow)** = extras. Only start these after your Tier 1 rows are ✅.
+
+**Roles:** Sruthilaya = lead (pipeline, page shell, method) · Reina = main question + critical assessment · Divya = extension + failure analysis.
 **Reviews:** Divya reviews Sruthilaya's PR → Sruthilaya reviews Reina's → Reina reviews Divya's.
+
+## What the course requires → where we cover it
+| Requirement | Covered by |
+|---|---|
+| Context for the work | Page intro + report (A5) |
+| Technical explanation: method, formulas, architecture | "Inside the model" and "How it learns" panels + report (A5) |
+| Assessment: what the paper does and does not establish | "Challenge the paper" section (C-tier below) + report |
+| Interactive visualization, runs from a link on anyone's computer | The hosted page (GitHub Pages). `demo.ipynb` stays as a Colab fallback |
+| Optional research extension | Corruption panel |
 
 ---
 
-## Step 1 — Build the foundation (Sruthilaya)
-*Goal: shared code so everyone trains and saves results the same way.*
+# TIER 1: CORE (everyone ships this)
 
-| What | Status | Notes |
-|---|---|---|
-| Repo layout, shared settings (seed, data split), results-file format | ✅ | format documented in `selectivenet/outputs.py` |
-| Data, models, losses, training script (from Divya's workbook) | ✅ | 6 unit tests pass |
-| Smoke test: tiny training run produces results files | 🟡 | |
-| README: what/why, setup, how to train and run | ✅ | |
-| Plan/status doc (this file) | ✅ | |
-
-## Step 2 — Train the models (each on own Colab, same settings)
-*Goal: the saved outputs everything else is built on. About 10–20 min each on a free GPU.*
-
-| Model | Who | Status | Notes |
+## A. Foundation & training
+| What | Who | Status | Notes |
 |---|---|---|---|
-| Standard classifier (confidence rejection baseline) | Sruthilaya | ⬜ | |
-| SelectiveNet, target coverage 0.7 | Sruthilaya | ⬜ | |
-| SelectiveNet, target coverage 0.8 | Reina | ⬜ | |
-| SelectiveNet, target coverage 0.9 | Divya | ⬜ | |
+| Repo, shared settings, results-file format, training script | Sruthilaya | ✅ | `selectivenet/outputs.py` documents the format |
+| Web export script + page data format (`export_web.py`) | Sruthilaya | 🟡 | has a flagged `--mock` mode so the page can be built before training ends |
+| Smoke test: tiny training run → results files | Sruthilaya | 🟡 | |
+| Train **baseline** (confidence rejection) | Sruthilaya | ⬜ | `notebooks/train_colab.ipynb` |
+| Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
+| Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
+| Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
 
-How: open `notebooks/train_colab.ipynb`, set your model, run, download the zip, copy into your clone, PR.
+## B. Page panels (all in `docs/`, one panel per person so we don't collide)
+| Panel | What the visitor does / sees | Who | Status | Notes |
+|---|---|---|---|---|
+| B1. Page shell + **Accept/Reject slider** | Move coverage; thousands of images light up (answered) or dim (refused); live coverage and risk; wrong answers ringed red; compare the two methods | Sruthilaya | 🟡 | core of the demo |
+| B2. **Inside the model** | Click any image: see what each head computed (class probabilities, selection score, confidence) and each method's decision | Sruthilaya | ⬜ | |
+| B3. **Is it better?** | Risk–coverage curves + comparison table with 95% intervals, at matched coverage | Reina | ⬜ | `evaluate.py`/`plots.py` specs are the same numbers |
+| B4. **What messes it up** | Per-class view: which classes get refused, where mistakes slip through, which class pairs get confused | Divya | ⬜ | |
+| B5. **Corruption extension** | Slide blur/noise/occlusion; watch confidence, selection score and the decision change | Divya | ⬜ | `shift.py` writes the data |
+| B6. **Challenge the paper** | Questions + answers (see C), each backed by a live number or chart | Reina (lead), all write | ⬜ | |
 
-## Step 3 — Answer the main question (Reina)
-*Goal: does learning to abstain beat rejecting by confidence, at the same coverage?*
+## C. Critical assessment: the questions we must answer
+Each question needs: *the skeptic's argument → our evidence (a chart or number from our results) → an honest verdict (including "paper holds" or "paper doesn't hold" or "can't tell")*. No verdict is written before the data is in.
 
-| What | Status | Notes |
+| # | Skeptic's question | Evidence we use | Who | Status |
+|---|---|---|---|---|
+| C1 | "More training / a bigger model will fix the errors. Why must a model say no at all?" | Remaining error and its images; some images are ambiguous or mislabelled; cost of a wrong answer | Reina | ⬜ |
+| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head table (B3) | Reina | ⬜ |
+| C3 | "Is the improvement real or noise?" | 95% intervals; we trained **one seed** (state it as a limitation) | Reina | ⬜ |
+| C4 | "Is the gain from the abstain head, or just better features?" | The diagnostic column: confidence rejection on SelectiveNet's own predictor | Divya | ⬜ |
+| C5 | "It needs a separate model per coverage. Is that practical?" | Trained-vs-calibrated matrix; baseline gives every coverage from one model | Divya | ⬜ |
+| C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of a wrong answer vs cost of a hand-off → best coverage (live slider) | Sruthilaya | ⬜ |
+| C7 | "Can you trust the scores?" | Scores only rank images; they are not probabilities (explain with data) | Sruthilaya | ⬜ |
+| C8 | "Does it still work when images get worse?" | Corruption extension (B5) | Divya | ⬜ |
+
+## D. Write-up and presentation (all four roles are covered by the team)
+| What | Who | Status |
 |---|---|---|
-| Review/extend `metrics.py` (working version already there) | ⬜ | |
-| Comparison table (SelectiveNet vs confidence, with 95% interval) | ⬜ | `evaluate.py`, spec in the file |
-| Risk–coverage curves | ⬜ | `plots.py` |
-| Grid of difficult examples | ⬜ | `plots.py` |
-| Results write-up (incl. "better selector, or just better features?") | ⬜ | |
+| Context: why abstention matters | Sruthilaya | ⬜ |
+| Method: architecture, loss, what the formulas mean | Sruthilaya | ⬜ |
+| Assessment of the paper (from section C) | Reina | ⬜ |
+| Results | Reina | ⬜ |
+| Extension + limitations (single seed, 40 vs 300 epochs, smaller network, CIFAR-10 only) | Divya | ⬜ |
+| Publish the page (GitHub Pages) and test the link on a fresh computer | Sruthilaya | ⬜ |
+| Slides + rehearsal | all | ⬜ |
 
-## Step 4 — Build the interactive demo (Sruthilaya)
-*Goal: a reader moves a coverage slider and sees what is accepted/rejected.*
+---
 
-| What | Status | Notes |
-|---|---|---|
-| Notebook skeleton + coverage slider | ✅ | `demo.ipynb`, `demo_ui.py`; runs once results exist |
-| Plug in Reina's table/curves/grid and Divya's extension | ⬜ | after Steps 2–3, 5 |
-| Test on a fresh Colab session, CPU only, on another person's machine | ⬜ | course requirement |
+# TIER 2: WOW (stretch, only after your Tier 1 is ✅)
+One each, so nobody is blocked and nobody is overloaded.
 
-## Step 5 — Corruption extension (Divya)
-*Goal: as images get worse (noise, blur, occlusion), does the model abstain more?*
-
-| What | Status | Notes |
-|---|---|---|
-| Corruption functions | ⬜ | `corruptions.py` |
-| Shift experiment → `results/shift.csv` | ⬜ | default uses the c=0.9 model (open decision) |
-| Per-image strips → `results/strips.npz` | ⬜ | |
-| Extension + limitations write-up | ⬜ | must say: single seed, 40 vs 300 epochs, smaller network |
-
-## Step 6 — Write-up and presentation (everyone)
-*Course deliverables: illustrated report + in-class presentation, all four roles covered.*
-
-| What | Owner | Status | Notes |
+| What | Who | Status | Notes |
 |---|---|---|---|
-| Context: why abstention matters | Sruthilaya | ⬜ | |
-| Method: architecture, loss, what the formulas mean | Sruthilaya | ⬜ | |
-| Assessment: what the paper does and doesn't establish | Reina | ⬜ | |
-| Results | Reina | ⬜ | |
-| Extension + limitations | Divya | ⬜ | |
-| Publish report (blog/webpage) with the demo link | all | ⬜ | |
-| Slides + rehearsal | all | ⬜ | |
+| **W1. Futuristic polish**: dark "scanner" look, animated transitions, smooth slider | Sruthilaya | ⬜ | |
+| **W2. "Watch it learn" live**: the tug-of-war from the explainer running in the browser with sliders for target coverage and λ | Divya | ⬜ | `docs/core.js` already has the maths |
+| **W3. "More training?" experiment**: save the baseline at epochs 10/20/40; show the risk–coverage curves still leave a gap and confidence gets over-sure | Reina | ⬜ | answers C1 with data; needs a small change to `train.py` |
+| W4. A map of the model's internal features (2-D) coloured by accepted/refused | any | ⬜ | needs `rep` saved |
+| W5. Extra seeds for error bars | any | ⬜ | each run is ~15 min |
+
+---
 
 ## Pull requests
 | PR | Author | Reviewer | Status |
 |---|---|---|---|
-| Foundation + demo skeleton | Sruthilaya | Divya | ⬜ not opened |
-| Results code + plots | Reina | Sruthilaya | ⬜ |
-| Corruptions + shift | Divya | Reina | ⬜ |
+| Foundation + page shell | Sruthilaya | Divya | ⬜ not opened |
+| Results panels (B3) + critique (B6/C1–C3) | Reina | Sruthilaya | ⬜ |
+| Failure + corruption panels (B4/B5, C4/C5/C8) | Divya | Reina | ⬜ |
 
 ## Open decisions
-- Which SelectiveNet does the shift experiment use? Default 0.9 (workbook used 0.8).
+- Hosting: GitHub Pages serving `docs/` (static, no server). Fallback: `demo.ipynb` on Colab.
+- Which SelectiveNet does the corruption extension use? Default 0.9 (the workbook used 0.8).
 - Results (`results/`) and weights (`checkpoints/`, ~15 MB each) are committed so nobody has to retrain.
