@@ -1,4 +1,4 @@
-/* B2: inside the model: what each head computed for one image.  OWNER: Sruthilaya */
+/* B2: inside the model: what each head computed for one image.  OWNER: Divya (Paper internals). First version seeded by Sruthilaya; Divya extends it. */
 Panels.register("b2", function (el, ctx) {
   const { C, data, state, Core } = ctx, S = data.sprite;
   const sortedVal = {};   // sorted calibration scores, for "more confident than x% of images"

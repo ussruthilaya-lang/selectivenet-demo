@@ -1,5 +1,5 @@
 """
-Evaluation tables.   OWNER: Reina   (STATUS: stub, not started)
+Evaluation tables.   OWNERS: Reina (comparison_table), Divya (calibration_table, trained_vs_calibrated_matrix)   (STATUS: stub)
 
 Input is always the dict from `selectivenet.outputs.load_all()`:
 
@@ -30,13 +30,14 @@ def comparison_table(res, n_boot=1000):
 
 
 def calibration_table(res):
-    """
+    """OWNER: Divya.
+    
     Test coverage before/after calibration (explainer.ipynb cell 30):
     'target c', 'SelectiveNet, g >= 0.5', 'SelectiveNet, calibrated', 'Softmax Response, calibrated'.
     """
-    raise NotImplementedError("Reina: implement calibration_table (see explainer.ipynb cell 30)")
+    raise NotImplementedError("Divya: implement calibration_table (see explainer.ipynb cell 30)")
 
 
 def trained_vs_calibrated_matrix(res):
-    """Rows = coverage trained for, columns = coverage calibrated to, entries = test selective risk % (cell 39)."""
-    raise NotImplementedError("Reina: implement trained_vs_calibrated_matrix (see explainer.ipynb cell 39)")
+    """OWNER: Divya. Rows = coverage trained for, columns = coverage calibrated to, entries = test selective risk % (cell 39)."""
+    raise NotImplementedError("Divya: implement trained_vs_calibrated_matrix (see explainer.ipynb cell 39)")

@@ -1,5 +1,5 @@
 """
-Image corruptions.   OWNER: Divya   (STATUS: stub, not started)
+Image corruptions.   OWNER: Sruthilaya (Tier 2 extension)   (STATUS: stub, not started)
 
 Port from explainer.ipynb cell 43. Corruptions act on raw pixels in [0, 1]; normalise with
 config.MEAN / config.STD afterwards. Level 0 must return the clean images unchanged.
@@ -13,9 +13,9 @@ SEVERITIES = {"noise":     [0, 0.04, 0.08, 0.12, 0.16, 0.20],   # gaussian noise
 
 def corrupt(x, kind, level, gen):
     """Corrupt a (B,3,32,32) float batch in [0,1] with a seeded torch.Generator `gen` (reproducible)."""
-    raise NotImplementedError("Divya: implement corrupt (see explainer.ipynb cell 43)")
+    raise NotImplementedError("Sruthilaya: implement corrupt (see explainer.ipynb cell 43)")
 
 
 def corrupted_batches(raw_test, labels, kind, level, bs=500):
     """The whole test set, corrupted + normalised, as a list of (x, y) batches usable by outputs.collect_outputs."""
-    raise NotImplementedError("Divya: implement corrupted_batches (see explainer.ipynb cell 43)")
+    raise NotImplementedError("Sruthilaya: implement corrupted_batches (see explainer.ipynb cell 43)")

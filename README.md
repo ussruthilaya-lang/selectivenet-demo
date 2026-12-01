@@ -26,16 +26,32 @@ If it does, is it because the abstain head is a better selector, or only because
 
 ## What we show
 
-An interactive web page ([`docs/`](docs/)) that lets you **look inside the model**, plus a critical assessment of the paper:
+An interactive web page ([`docs/`](docs/)) that lets you **look inside the model**, with a critical assessment of the paper built into the page itself.
+It reads top to bottom like a conference talk:
 
-1. **The decision:** move a coverage slider and watch thousands of CIFAR-10 images light up (answered) or dim (refused), with live coverage and risk for both methods.
-2. **Inside the model:** click any image to see what each part of the network computed (class probabilities, selection score, confidence) and why the two methods decided differently.
-3. **Is it better?** Risk–coverage curves and a comparison at matched coverage with confidence intervals, including a diagnostic that separates "better abstain head" from "better features".
-4. **What messes it up:** which classes get refused, where mistakes slip through, which class pairs get confused.
-5. **When the image gets worse:** blur, noise and occlusion, and how the accept/refuse decision reacts (our extension).
-6. **Challenging the paper:** the questions a skeptic would ask ("why not just train longer?", "why not just threshold confidence?", "is the gain noise?", "is refusing worth its cost?"), each answered with our own evidence, including where the paper does *not* hold up.
+| # | Panel | What you do / see |
+|---|---|---|
+| 0 | **Context** | An interactive timeline of the idea, and the main question in plain words. |
+| 1 | **The decision** | Move a coverage slider and watch thousands of CIFAR-10 images light up (answered) or dim (refused), with live coverage and risk for both methods. |
+| 2 | **Inside the model** | Click any image to see what each part of the network computed (class probabilities, selection score, confidence) and why the two methods decided differently. |
+| 3 | **How it learns** | Watch the selection head learn, live: change the target coverage and the penalty weight and see each image drift toward "answer" or "refuse". |
+| 4 | **Is it better?** | Risk–coverage curves and a comparison at matched coverage with confidence intervals. |
+| 5 | **What messes it up** | Which classes get refused, where mistakes slip through, which class pairs get confused. |
+| 6 | **Challenging the paper** | The questions a skeptic would ask ("why not just train longer?", "why not just threshold confidence?", "is the gain noise?", "is refusing worth its cost?"). Each one: the skeptic's argument, our evidence, an honest verdict, including where the paper does *not* hold up. |
+| 7 | **Extension (optional)** | Blur, noise and occlusion, and how the accept/refuse decision reacts. |
 
 Training stays in notebooks/Colab; the page only loads the saved results, so it needs no GPU and no server.
+
+## How we divided the work
+We run it like a conference session, as in our paper presentations. Each person plays one role and builds the panels for it; **all three of us are critics**, each owning a block of skeptic questions.
+
+| Role | Person | Panels | Critic block |
+|---|---|---|---|
+| Context / Historian: the paper's timeline and why the question matters | Reina | 0, 4 | Why abstain? Why this paper? What does refusing cost? |
+| Paper internals: architecture, loss, gradient, calibration | Divya | 2, 3 | Is it the head or the features? One model per coverage? Can you trust the scores? |
+| Demoer: the live demo, numbers that are right, a link that works | Sruthilaya | 1, 5, 7 | Is the gain real? Does it hold when images degrade? Is our reproduction faithful? |
+
+Progress, per-item status and the full question list: **[PLAN.md](PLAN.md)**.
 
 ## Why it matters
 
@@ -58,17 +74,19 @@ Train once, save small result files, export them for the page.
 ```
 selectivenet.train  --(Colab GPU)-->  results/<tag>/*.npz  --(selectivenet.export_web)-->  docs/data/  --->  web page (in the browser)
 ```
-Until real results exist, `python -m selectivenet.export_web --mock` builds **synthetic** data (the page shows a red MOCK banner) so the layout can be developed.
+Real export: `python -m selectivenet.export_web` writes `docs/data/` (committed, this is what GitHub Pages serves).
+Until real results exist, `python -m selectivenet.export_web --mock --mock-results` builds **synthetic** stand-ins in `docs/data-mock/` and `results-mock/` (git-ignored; the page shows a red MOCK banner) so everyone can develop in parallel. See PLAN.md, "Start here".
 
 ## Repo layout
 | Path | What | Owner |
 |---|---|---|
-| `docs/` | The web demo (static page: `index.html`, `core.js`, `app.js`, one script per panel in `docs/panels/`) | all (see PLAN.md) |
+| `docs/` | The web demo (static page: `index.html`, `core.js`, `app.js`, one script per panel in `docs/panels/`) | one owner per panel file (see PLAN.md) |
 | `demo.ipynb` | Colab fallback demo | Sruthilaya |
 | `explainer.ipynb` | Teaching workbook with derivations (Divya's original) | Divya |
 | `selectivenet/data.py, models.py, losses.py, train.py, outputs.py, export_web.py` | Pipeline and web export | Sruthilaya |
-| `selectivenet/metrics.py, evaluate.py, plots.py` | Metrics, comparison table, risk–coverage curves, difficult-examples grid | Reina |
-| `selectivenet/corruptions.py, shift.py` | Corruption extension | Divya |
+| `selectivenet/metrics.py`, `evaluate.comparison_table`, `plots.py` | Metrics, comparison table, risk–coverage curves, difficult-examples grid | Reina |
+| `selectivenet/evaluate.py` (`calibration_table`, `trained_vs_calibrated_matrix`) | Calibration and per-coverage evidence | Divya |
+| `selectivenet/corruptions.py, shift.py` | Corruption extension (optional) | Sruthilaya |
 | `notebooks/train_colab.ipynb` | Train one model on Colab and download the result files | |
 | `results/` | Small `.npz`/`.json` outputs per trained model | |
 | `checkpoints/` | Model weights, about 15 MB each | |
