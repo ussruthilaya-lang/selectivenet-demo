@@ -10,6 +10,7 @@
  *       ctx.derive(c, sn)   -> {sn:{...}, sr:{...}} metrics at coverage c using SelectiveNet key `sn`
  *       ctx.errSR, ctx.errSN[sn]   0/1 error arrays over the whole test set
  *       ctx.set({...})      change shared state;  ctx.on(fn)  be called after every change
+ *       ctx.hover(k) / ctx.onHover(fn)   the image index (position in ctx.sample) under the pointer, or null; state.selected = pinned image
  *       ctx.C               colours (match the CSS variables)
  */
 (function () {
@@ -38,8 +39,8 @@
     const errSR = errOf(data.baseline.test_pred);
     const errSN = {}; keys.forEach(k => errSN[k] = errOf(data.selectivenet[k].test_pred));
 
-    const state = { coverage: 0.8, sn: "auto", view: "compare", selected: null };
-    const listeners = [], cache = new Map();
+    const state = { coverage: 0.8, sn: "auto", view: "sn", selected: null, hover: null };
+    const listeners = [], hoverListeners = [], cache = new Map();
 
     function snKey(c) {            // 'auto' = SelectiveNet trained for the target coverage nearest to c
       if (state.sn !== "auto") return state.sn;
@@ -62,6 +63,8 @@
       data, Core, C, classes: data.classes, y, sample: data.sample, keys, state, errSR, errSN, derive, snKey,
       set(patch) { Object.assign(state, patch); listeners.forEach(f => f(state)); },
       on(f) { listeners.push(f); },
+      hover(k) { state.hover = k; hoverListeners.forEach(f => f(state)); },   // light-weight: only hover listeners run (no full redraw)
+      onHover(f) { hoverListeners.push(f); },
     };
     Panels.ctx = ctx;
     const sprite = new Image(); sprite.src = data.sprite.file;

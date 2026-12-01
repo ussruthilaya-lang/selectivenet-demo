@@ -4,48 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When Should a Model Say I Don't Know</title>
-<meta name="description" content="Interactive look inside SelectiveNet: which images a vision model answers or refuses, why, and whether the paper's idea holds up.">
+<meta name="description" content="Interactive demo: which images a vision model answers or refuses (SelectiveNet vs confidence rejection).">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="mock" class="mock" hidden>⚠ MOCK DATA: synthetic scores for layout testing only. These are NOT results from a trained model.</div>
+<div id="mock" class="mock" hidden>⚠ MOCK DATA: synthetic, not results from a trained model.</div>
 
 <header class="hero">
-  <div class="label">CS7150 · TEAM 11 · SELECTIVE PREDICTION</div>
-  <h1>When should a vision model say <span class="glow">“I don’t know”</span>?</h1>
-  <p class="lede">A classifier that must answer every image is wrong on the blurry, tiny and ambiguous ones. A <b>selective</b> classifier may refuse and hand those to a human.
-    <b>SelectiveNet</b> (Geifman &amp; El-Yaniv, ICML 2019) trains the refusing and the answering <em>together</em>. Here you can look inside it,
-    watch where it fails, and judge for yourself whether the idea earns its complexity.</p>
-  <div class="how">
-    <div><b>Coverage</b><small>how many images it answers</small></div>
-    <div><b>Selective risk</b><small>how often it is wrong <em>among the ones it answered</em></small></div>
-    <div><b>The catch</b><small>answering fewer always lowers error, so compare methods at the <em>same</em> coverage</small></div>
+  <div class="hero-grid"><div class="hero-copy">
+    <div class="label">CS7150 · Team 11 · Selective prediction</div>
+    <h1>When should a model say <span class="glow">“I don’t know”</span>?</h1>
+    <p class="sub">Move the slider. See what it answers, and what it refuses.</p>
   </div>
+  <div class="stage" aria-hidden="true">
+    <div class="stack">
+      <div class="layer l1"><i class="thumb t1"></i><div><b>ANSWERS ✓</b></div></div>
+      <div class="layer l2"><i class="thumb t2"></i><div><b>ANSWERS ✗</b></div></div>
+      <div class="layer l3"><i class="thumb t3"></i><div><b>REFUSES</b></div></div>
+    </div>
+  </div></div>
 </header>
 
 <main>
-  <div id="loading" class="card">Loading results…</div>
+  <div id="loading" class="card">Loading…</div>
   <section id="b0"></section>
   <section id="b1"></section>
-  <section id="b2"></section>
   <section id="b7"></section>
   <section id="b3"></section>
   <section id="b4"></section>
   <section id="b6">
     <div class="label">06 · CHALLENGING THE PAPER</div>
-    <h2>What the paper establishes, and what it does not</h2>
-    <p class="lede">Each of us plays the skeptic on a different front. Every question is answered the same way:
-      <b>the skeptic's argument → our evidence from the results above → an honest verdict</b> (the paper holds, does not hold, or we cannot tell).</p>
+    <h2>Does it hold up?</h2>
     <div id="b6r"></div><div id="b6d"></div><div id="b6s"></div>
   </section>
   <section id="b5"></section>
 </main>
 
-<footer>
-  <p>Paper: <a href="https://proceedings.mlr.press/v97/geifman19a.html">SelectiveNet</a> · Code and training: see the repository README · Limitations: one training seed per model, 40 epochs and a smaller network than the paper, CIFAR-10 only.</p>
-</footer>
+<footer><a href="https://proceedings.mlr.press/v97/geifman19a.html">SelectiveNet · Geifman &amp; El-Yaniv, ICML 2019</a></footer>
 
 <script src="core.js"></script>
+<script src="depth.js"></script>
 <script src="app.js"></script>
 <script src="panels/b0_context.js"></script>
 <script src="panels/b1_slider.js"></script>

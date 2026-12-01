@@ -69,7 +69,7 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 *Goal: the technical explanation is something you can touch, not just read.*
 | What | Status | Notes |
 |---|---|---|
-| P2 Inside the model: body → heads f / g / h, what each computed for one image | 🟡 | first version seeded by Sruthilaya in `b2_inside.js`; **Divya now owns and extends it** (e.g. show the loss terms) |
+| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | 🟡 | seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
 | P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | ⬜ | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
 | Python: `calibration_table`, `trained_vs_calibrated_matrix` | ⬜ | evidence for C4, C5 |
 

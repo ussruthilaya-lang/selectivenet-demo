@@ -33,7 +33,7 @@ It reads top to bottom like a conference talk:
 |---|---|---|
 | 0 | **Context** | An interactive timeline of the idea, and the main question in plain words. |
 | 1 | **The decision** | Move a coverage slider and watch thousands of CIFAR-10 images light up (answered) or dim (refused), with live coverage and risk for both methods. |
-| 2 | **Inside the model** | Click any image to see what each part of the network computed (class probabilities, selection score, confidence) and why the two methods decided differently. |
+| 2 | **Inside the model** | Hover any image in the grid (click to pin) and an inspector beside it shows what each method computed: class probabilities, selection score, confidence, and the decision. |
 | 3 | **How it learns** | Watch the selection head learn, live: change the target coverage and the penalty weight and see each image drift toward "answer" or "refuse". |
 | 4 | **Is it better?** | Risk–coverage curves and a comparison at matched coverage with confidence intervals. |
 | 5 | **What messes it up** | Which classes get refused, where mistakes slip through, which class pairs get confused. |
