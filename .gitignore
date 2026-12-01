@@ -1,7 +1,11 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-data/
+# CIFAR-10 download (repo root only; docs/data holds the real exported results and IS committed)
+/data/
+# synthetic stand-ins, never commit
+docs/data-mock/
+results-mock/
 *.egg-info/
 .venv/
 .pytest_cache/

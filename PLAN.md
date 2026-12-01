@@ -4,100 +4,145 @@ One file for plan and status: each planned item has its status beside it. Edit o
 **Status:** ⬜ not started · 🟡 in progress · ✅ done · 🔴 blocked (say why in Notes). Put the date when you finish something.
 
 ## The plan in one paragraph
-We train one ordinary classifier and three SelectiveNets on CIFAR-10 (training stays in notebooks/Colab) and save their outputs to small files.
-A **hosted web page** loads those files and lets anyone *see inside* the model: which images it answers or refuses, what it computed for each image,
-how it learned to refuse, and what makes it fail. The page also **argues against the paper**: it asks the hard questions a skeptic would
-("why not just train longer?", "why not just threshold confidence?") and answers each with our own evidence.
+We run this like a conference session, the same way we did the paper presentations: **one person sets the context, one opens up the paper's internals, one runs the demo, and all three act as critics**.
+The deliverable is a hosted web page where each of us builds the panels for our own role, so the demo itself carries the explanation *and* the critique.
+Training stays in notebooks/Colab. The page only loads saved results, so it needs no GPU and runs from a link on anyone's computer.
 
-**Two tiers, so we are safe first and impressive second:**
-- **Tier 1 (Core)** = everything the course asks for, kept simple. If only Tier 1 ships, we are complete.
-- **Tier 2 (Wow)** = extras. Only start these after your Tier 1 rows are ✅.
+## Roles (all four roles from the course are covered)
+| Role | Person | What this person stands for | Builds in the demo | Python side |
+|---|---|---|---|---|
+| **Context / Historian** | Reina | The paper's place in time (timeline) and the main question: why it matters | **P0** Context & timeline · **P3** Is it better? | `evaluate.comparison_table`, `plots.py`, `metrics.py` review |
+| **Paper internals / Method** | Divya | How the paper actually works: architecture, loss, gradient, calibration | **P2** Inside the model · **P7** How it learns (live) | `evaluate.calibration_table`, `evaluate.trained_vs_calibrated_matrix` |
+| **Demoer** | Sruthilaya | Running the demo end to end; the numbers are right and the link works | **P1** The decision (slider) · **P4** What messes it up · shell, export, deploy | pipeline, `export_web.py`, tests |
+| **Critic** (shared) | **everyone** | Challenging the paper: what it does and does **not** establish | One critique block each (**P6**), 3 questions each | uses evidence from own panels |
 
-**Roles:** Sruthilaya = lead (pipeline, page shell, method) · Reina = main question + critical assessment · Divya = extension + failure analysis.
+Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 Reina · c=0.9 Divya.
 **Reviews:** Divya reviews Sruthilaya's PR → Sruthilaya reviews Reina's → Reina reviews Divya's.
 
 ## What the course requires → where we cover it
-| Requirement | Covered by |
-|---|---|
-| Context for the work | Page intro + report (A5) |
-| Technical explanation: method, formulas, architecture | "Inside the model" and "How it learns" panels + report (A5) |
-| Assessment: what the paper does and does not establish | "Challenge the paper" section (C-tier below) + report |
-| Interactive visualization, runs from a link on anyone's computer | The hosted page (GitHub Pages). `demo.ipynb` stays as a Colab fallback |
-| Optional research extension | Corruption panel |
+| Requirement (from the project instructions) | Role | Covered by |
+|---|---|---|
+| **Context** for the work | Reina | P0 + report section |
+| **Technical explanation**: method, key formulas, architecture and what they mean | Divya | P2, P7 + report section |
+| **Assessment**: what the paper does and does not establish | all (Critic) | P6 (three critique blocks) + report section |
+| **Interactive visualization** of the central idea: accurate, informative, reader changes something and sees what happens, link runs from a fresh session | Sruthilaya | P1 slider, P7 live learner, P2 click-to-inspect; GitHub Pages link tested on another computer |
+| Optional: research extension | Sruthilaya | P5 corruptions (Tier 2) |
+| Success measure: reader understands the topic better afterwards | all | Plain-language wording, a "what to notice" line under each panel, and teammates cross-testing each other's panels (A8) |
+| In-class presentation, team plays all four roles | all | Conference-style: Reina opens, Divya goes inside, Sruthilaya demos, all three give verdicts |
+
+## Page layout (reading order; each panel is one file in `docs/panels/`, one owner)
+`P0 Context` → `P1 The decision` → `P2 Inside the model` → `P7 How it learns` → `P3 Is it better?` → `P4 What messes it up` → `P6 Challenging the paper (3 blocks)` → `P5 Extension`
 
 ---
 
-# TIER 1: CORE (everyone ships this)
+# TIER 1: CORE (everyone ships this; this alone is a complete project)
 
 ## A. Foundation & training
 | What | Who | Status | Notes |
 |---|---|---|---|
 | Repo, shared settings, results-file format, training script | Sruthilaya | ✅ | `selectivenet/outputs.py` documents the format |
-| Web export script + page data format (`export_web.py`) | Sruthilaya | 🟡 | has a flagged `--mock` mode so the page can be built before training ends |
-| Smoke test: tiny training run → results files | Sruthilaya | 🟡 | |
+| Web export (`export_web.py`); mock mode for parallel work | Sruthilaya | ✅ | real → `docs/data/` (committed); mock → `docs/data-mock/` (ignored) |
+| Smoke test: training → results files → export | Sruthilaya | 🟡 | passes on random data (`tests/test_pipeline.py`); real CIFAR-10 run still to do on Colab |
 | Train **baseline** (confidence rejection) | Sruthilaya | ⬜ | `notebooks/train_colab.ipynb` |
 | Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
 | Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
 | Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
+| A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | ⬜ | the rubric demands the demo be accurate |
+| A8. Link check, what the TA will do: open the live link in a private/incognito window, then on a second device or a teammate's laptop (no installs, no sign-in); every panel loads, no MOCK banner, sliders respond, works on phone width | Sruthilaya | ⬜ | do after every deploy |
+| A9. Cross-read: each person opens the page cold and, for the two panels they did NOT build, checks each says what to notice in plain words and the numbers look sane; fix or report in the PR | all | ⬜ | replaces an outside tester |
 
-## B. Page panels (all in `docs/`, one panel per person so we don't collide)
-| Panel | What the visitor does / sees | Who | Status | Notes |
+## P0 · Context & timeline: Reina (Historian)
+*Goal: a reader knows where this paper sits and why the question matters, before any math.*
+| What | Status | Notes |
+|---|---|---|
+| Timeline of the idea: Chow 1957 (reject option) → El-Yaniv & Wiener 2010 (selective classification) → Geifman & El-Yaniv 2017 (Softmax Response) → **SelectiveNet 2019** → later work | ⬜ | find and **verify** 2–3 later papers that build on or challenge it; cite exactly. The abstract's 2026 "Yes-Man Syndrome" (abstention in robot agents) is a ready example |
+| The main question in plain words and why it matters (safety-critical vision) | ⬜ | |
+| `docs/panels/b0_context.js` | ⬜ | static content + simple interactive timeline |
+
+## P1 · The decision: Sruthilaya (Demoer)
+| What | Status | Notes |
+|---|---|---|
+| Page shell + coverage slider, compare mode, hover and click | 🟡 | built and viewed on mock data; waiting on design changes + real data |
+| P4 What messes it up: per-class refusal rates, where mistakes slip through, confused class pairs | ⬜ | |
+
+## P2 · Inside the model & P7 · How it learns: Divya (Internals)
+*Goal: the technical explanation is something you can touch, not just read.*
+| What | Status | Notes |
+|---|---|---|
+| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | 🟡 | seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
+| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | ⬜ | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
+| Python: `calibration_table`, `trained_vs_calibrated_matrix` | ⬜ | evidence for C4, C5 |
+
+## P3 · Is it better?: Reina
+| What | Status | Notes |
+|---|---|---|
+| Risk–coverage curves + comparison table with 95% intervals | ⬜ | `docs/panels/b3_better.js`; same numbers as `evaluate.comparison_table` |
+| Python: `comparison_table`, `plots.py` (curves, difficult-examples grid), `metrics.py` review | ⬜ | specs in the files |
+
+## P6 · Challenging the paper: the Critic role, shared
+Every question is answered as: **the skeptic's argument → our evidence (a live chart or number) → an honest verdict** ("paper holds", "doesn't hold" or "can't tell" are all valid). No verdict is written before the data is in.
+Each person builds their own block in their own file, so we cannot collide; the three blocks sit together on the page.
+
+| # | Skeptic's question | Evidence | Block / owner | Status |
 |---|---|---|---|---|
-| B1. Page shell + **Accept/Reject slider** | Move coverage; thousands of images light up (answered) or dim (refused); live coverage and risk; wrong answers ringed red; compare the two methods | Sruthilaya | 🟡 | core of the demo |
-| B2. **Inside the model** | Click any image: see what each head computed (class probabilities, selection score, confidence) and each method's decision | Sruthilaya | ⬜ | |
-| B3. **Is it better?** | Risk–coverage curves + comparison table with 95% intervals, at matched coverage | Reina | ⬜ | `evaluate.py`/`plots.py` specs are the same numbers |
-| B4. **What messes it up** | Per-class view: which classes get refused, where mistakes slip through, which class pairs get confused | Divya | ⬜ | |
-| B5. **Corruption extension** | Slide blur/noise/occlusion; watch confidence, selection score and the decision change | Divya | ⬜ | `shift.py` writes the data |
-| B6. **Challenge the paper** | Questions + answers (see C), each backed by a live number or chart | Reina (lead), all write | ⬜ | |
+| C1 | "More training / a bigger model fixes errors. Why must a model say no at all?" | Remaining error and its images (ambiguous, mislabelled); cost of a wrong answer | Reina · `b6_reina.js` | ⬜ |
+| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head (P3) | Reina | ⬜ |
+| C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of wrong answer vs hand-off → best coverage (live slider) | Reina | ⬜ |
+| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | ⬜ |
+| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | ⬜ |
+| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | ⬜ |
+| C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | ⬜ |
+| C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | ⬜ |
+| C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | ⬜ |
 
-## C. Critical assessment: the questions we must answer
-Each question needs: *the skeptic's argument → our evidence (a chart or number from our results) → an honest verdict (including "paper holds" or "paper doesn't hold" or "can't tell")*. No verdict is written before the data is in.
+A joint closing verdict (what the paper establishes, what it doesn't) is written by all three after the blocks are done: ⬜
 
-| # | Skeptic's question | Evidence we use | Who | Status |
-|---|---|---|---|---|
-| C1 | "More training / a bigger model will fix the errors. Why must a model say no at all?" | Remaining error and its images; some images are ambiguous or mislabelled; cost of a wrong answer | Reina | ⬜ |
-| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head table (B3) | Reina | ⬜ |
-| C3 | "Is the improvement real or noise?" | 95% intervals; we trained **one seed** (state it as a limitation) | Reina | ⬜ |
-| C4 | "Is the gain from the abstain head, or just better features?" | The diagnostic column: confidence rejection on SelectiveNet's own predictor | Divya | ⬜ |
-| C5 | "It needs a separate model per coverage. Is that practical?" | Trained-vs-calibrated matrix; baseline gives every coverage from one model | Divya | ⬜ |
-| C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of a wrong answer vs cost of a hand-off → best coverage (live slider) | Sruthilaya | ⬜ |
-| C7 | "Can you trust the scores?" | Scores only rank images; they are not probabilities (explain with data) | Sruthilaya | ⬜ |
-| C8 | "Does it still work when images get worse?" | Corruption extension (B5) | Divya | ⬜ |
-
-## D. Write-up and presentation (all four roles are covered by the team)
+## D. Report & presentation (conference style)
 | What | Who | Status |
 |---|---|---|
-| Context: why abstention matters | Sruthilaya | ⬜ |
-| Method: architecture, loss, what the formulas mean | Sruthilaya | ⬜ |
-| Assessment of the paper (from section C) | Reina | ⬜ |
-| Results | Reina | ⬜ |
-| Extension + limitations (single seed, 40 vs 300 epochs, smaller network, CIFAR-10 only) | Divya | ⬜ |
-| Publish the page (GitHub Pages) and test the link on a fresh computer | Sruthilaya | ⬜ |
-| Slides + rehearsal | all | ⬜ |
+| Report: context & timeline | Reina | ⬜ |
+| Report: method, formulas, architecture in plain words | Divya | ⬜ |
+| Report: demo walkthrough + setup + limitations | Sruthilaya | ⬜ |
+| Report: assessment (each own questions) + joint verdict | all | ⬜ |
+| Publish page (GitHub Pages) and put the link in the report | Sruthilaya | ⬜ |
+| Slides: Reina opens (context & question) → Divya (inside the paper) → Sruthilaya (live demo) → all three critique verdicts | all | ⬜ |
+| One full rehearsal | all | ⬜ |
 
 ---
 
-# TIER 2: WOW (stretch, only after your Tier 1 is ✅)
-One each, so nobody is blocked and nobody is overloaded.
+# TIER 2: WOW (only after your Tier 1 rows are ✅)
+One each, so nobody is blocked or overloaded. The research extension is optional in the rubric, so it lives here.
 
 | What | Who | Status | Notes |
 |---|---|---|---|
-| **W1. Futuristic polish**: dark "scanner" look, animated transitions, smooth slider | Sruthilaya | ⬜ | |
-| **W2. "Watch it learn" live**: the tug-of-war from the explainer running in the browser with sliders for target coverage and λ | Divya | ⬜ | `docs/core.js` already has the maths |
-| **W3. "More training?" experiment**: save the baseline at epochs 10/20/40; show the risk–coverage curves still leave a gap and confidence gets over-sure | Reina | ⬜ | answers C1 with data; needs a small change to `train.py` |
-| W4. A map of the model's internal features (2-D) coloured by accepted/refused | any | ⬜ | needs `rep` saved |
-| W5. Extra seeds for error bars | any | ⬜ | each run is ~15 min |
+| **W1. Futuristic polish**: animated transitions, smooth sliders, consistent look across all panels | Sruthilaya | ⬜ | |
+| **P5. Extension: corruptions**: blur, noise, occlusion; watch scores and decisions change (supports C8) | Sruthilaya | ⬜ | `corruptions.py`, `shift.py`, `b5_corruption.js` |
+| **W3. "More training?" experiment**: save baseline at epochs 10/20/40; do the curves still leave a gap, does confidence get over-sure? | Reina | ⬜ | answers C1 with data; small change to `train.py` |
+| **W4. Map of the model's internal features** (2-D) coloured by accepted/refused | Divya | ⬜ | needs `rep` saved |
+| W5. Extra seeds for error bars | any | ⬜ | each run ~15 min; upgrades C3 |
+| W6. "Predict before you reveal" prompts in the demo | any | ⬜ | helps the "reader understands better" measure |
 
 ---
+
+## Start here (before real results exist)
+You do **not** have to wait for training. Everything runs on synthetic stand-in data in the exact format real results will have:
+```bash
+pip install -r requirements.txt && pip install -e .
+python -m selectivenet.export_web --mock --mock-results     # makes docs/data-mock/ and results-mock/ (both git-ignored)
+python -m http.server -d docs 8000                          # open http://localhost:8000 (red MOCK banner = synthetic)
+```
+- **Python code** (`evaluate.py`, `plots.py`, `shift.py`): develop against `outputs.load_all("results-mock")`; when real results land in `results/`, drop the argument.
+- **Page panels** (`docs/panels/`): edit only your own file; the `ctx` API is documented at the top of `docs/app.js`.
+- Mock numbers are random: **never quote them** and never commit `docs/data-mock/` or `results-mock/`.
 
 ## Pull requests
 | PR | Author | Reviewer | Status |
 |---|---|---|---|
-| Foundation + page shell | Sruthilaya | Divya | ⬜ not opened |
-| Results panels (B3) + critique (B6/C1–C3) | Reina | Sruthilaya | ⬜ |
-| Failure + corruption panels (B4/B5, C4/C5/C8) | Divya | Reina | ⬜ |
+| Foundation + page shell + roles handoff | Sruthilaya | Divya | ⬜ not opened |
+| P0, P3, critique block (C1, C2, C6) | Reina | Sruthilaya | ⬜ |
+| P2, P7, critique block (C4, C5, C7) | Divya | Reina | ⬜ |
 
 ## Open decisions
-- Hosting: GitHub Pages serving `docs/` (static, no server). Fallback: `demo.ipynb` on Colab.
-- Which SelectiveNet does the corruption extension use? Default 0.9 (the workbook used 0.8).
+- Hosting: GitHub Pages serving `docs/`. Fallback: `demo.ipynb` on Colab.
 - Results (`results/`) and weights (`checkpoints/`, ~15 MB each) are committed so nobody has to retrain.
+- Corruption extension (Tier 2) will use the c=0.9 model by default.
