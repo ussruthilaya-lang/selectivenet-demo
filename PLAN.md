@@ -47,7 +47,7 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 | Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
 | Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
 | Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
-| A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | ⬜ | the rubric demands the demo be accurate |
+| A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | 🟡 test written (`tests/test_evaluate_plots.py`); rerun on real data | the rubric demands the demo be accurate |
 | A8. Link check, what the TA will do: open the live link in a private/incognito window, then on a second device or a teammate's laptop (no installs, no sign-in); every panel loads, no MOCK banner, sliders respond, works on phone width | Sruthilaya | ⬜ | do after every deploy |
 | A9. Cross-read: each person opens the page cold and, for the two panels they did NOT build, checks each says what to notice in plain words and the numbers look sane; fix or report in the PR | all | ⬜ | replaces an outside tester |
 
@@ -55,29 +55,29 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 *Goal: a reader knows where this paper sits and why the question matters, before any math.*
 | What | Status | Notes |
 |---|---|---|
-| Timeline of the idea: Chow 1957 (reject option) → El-Yaniv & Wiener 2010 (selective classification) → Geifman & El-Yaniv 2017 (Softmax Response) → **SelectiveNet 2019** → later work | ⬜ | find and **verify** 2–3 later papers that build on or challenge it; cite exactly. The abstract's 2026 "Yes-Man Syndrome" (abstention in robot agents) is a ready example |
-| The main question in plain words and why it matters (safety-critical vision) | ⬜ | |
-| `docs/panels/b0_context.js` | ⬜ | static content + simple interactive timeline |
+| Timeline of the idea: Chow 1957 (reject option) → El-Yaniv & Wiener 2010 (selective classification) → Geifman & El-Yaniv 2017 (Softmax Response) → **SelectiveNet 2019** → later work | 🟡 drafted by Sruthilaya; Reina to review/edit | find and **verify** 2–3 later papers that build on or challenge it; cite exactly. The abstract's 2026 "Yes-Man Syndrome" (abstention in robot agents) is a ready example |
+| The main question in plain words and why it matters (safety-critical vision) | 🟡 drafted by Sruthilaya; Reina to review/edit | |
+| `docs/panels/b0_context.js` | 🟡 drafted by Sruthilaya; Reina to review/edit | static content + simple interactive timeline |
 
 ## P1 · The decision: Sruthilaya (Demoer)
 | What | Status | Notes |
 |---|---|---|
 | Page shell + coverage slider, compare mode, hover and click | 🟡 | built and viewed on mock data; waiting on design changes + real data |
-| P4 What messes it up: per-class refusal rates, where mistakes slip through, confused class pairs | ⬜ | |
+| P4 What messes it up: per-class refusal rates, where mistakes slip through, confused class pairs | 🟡 drafted on mock data | |
 
 ## P2 · Inside the model & P7 · How it learns: Divya (Internals)
 *Goal: the technical explanation is something you can touch, not just read.*
 | What | Status | Notes |
 |---|---|---|
 | P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | 🟡 | seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
-| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | ⬜ | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
-| Python: `calibration_table`, `trained_vs_calibrated_matrix` | ⬜ | evidence for C4, C5 |
+| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | 🟡 drafted by Sruthilaya; Divya to review/edit | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
+| Python: `calibration_table`, `trained_vs_calibrated_matrix` | 🟡 drafted by Sruthilaya; Divya to review/edit | evidence for C4, C5 |
 
 ## P3 · Is it better?: Reina
 | What | Status | Notes |
 |---|---|---|
-| Risk–coverage curves + comparison table with 95% intervals | ⬜ | `docs/panels/b3_better.js`; same numbers as `evaluate.comparison_table` |
-| Python: `comparison_table`, `plots.py` (curves, difficult-examples grid), `metrics.py` review | ⬜ | specs in the files |
+| Risk–coverage curves + comparison table with 95% intervals | 🟡 drafted by Sruthilaya; Reina to review/edit | `docs/panels/b3_better.js`; same numbers as `evaluate.comparison_table` |
+| Python: `comparison_table`, `plots.py` (curves, difficult-examples grid), `metrics.py` review | 🟡 drafted by Sruthilaya; Reina to review/edit | specs in the files |
 
 ## P6 · Challenging the paper: the Critic role, shared
 Every question is answered as: **the skeptic's argument → our evidence (a live chart or number) → an honest verdict** ("paper holds", "doesn't hold" or "can't tell" are all valid). No verdict is written before the data is in.
@@ -85,15 +85,15 @@ Each person builds their own block in their own file, so we cannot collide; the 
 
 | # | Skeptic's question | Evidence | Block / owner | Status |
 |---|---|---|---|---|
-| C1 | "More training / a bigger model fixes errors. Why must a model say no at all?" | Remaining error and its images (ambiguous, mislabelled); cost of a wrong answer | Reina · `b6_reina.js` | ⬜ |
-| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head (P3) | Reina | ⬜ |
-| C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of wrong answer vs hand-off → best coverage (live slider) | Reina | ⬜ |
-| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | ⬜ |
-| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | ⬜ |
-| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | ⬜ |
-| C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | ⬜ |
+| C1 | "More training / a bigger model fixes errors. Why must a model say no at all?" | Remaining error and its images (ambiguous, mislabelled); cost of a wrong answer | Reina · `b6_reina.js` | 🟡 drafted by Sruthilaya; Reina to review/edit |
+| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head (P3) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
+| C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of wrong answer vs hand-off → best coverage (live slider) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
+| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | 🟡 drafted by Sruthilaya; Divya to review/edit |
+| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
+| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
+| C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | 🟡 drafted on mock data |
 | C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | ⬜ |
-| C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | ⬜ |
+| C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | 🟡 drafted on mock data |
 
 A joint closing verdict (what the paper establishes, what it doesn't) is written by all three after the blocks are done: ⬜
 

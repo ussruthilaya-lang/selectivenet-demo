@@ -1,43 +1,58 @@
 """
-Evaluation tables.   OWNERS: Reina (comparison_table), Divya (calibration_table, trained_vs_calibrated_matrix)   (STATUS: stub)
+Evaluation tables.   OWNERS: Reina (comparison_table), Divya (calibration_table, trained_vs_calibrated_matrix)
+STATUS: first draft by Sruthilaya on the owners' behalf; owners review/edit. Mirrors the web page (docs/core.js).
 
 Input is always the dict from `selectivenet.outputs.load_all()`:
-
-    res = {'baseline': {'val': {...}, 'test': {...}, ...},
-           'selectivenet': {0.7: {...}, 0.8: {...}, 0.9: {...}}}     # missing models are simply absent
-
-Port from explainer.ipynb: cells 30 (calibration check), 35 (comparison table), 39 (trained-vs-calibrated matrix).
-Use selectivenet.metrics for the maths. Every comparison is at the SAME calibrated coverage.
+    res = {'baseline': {'val': {...}, 'test': {...}, ...}, 'selectivenet': {0.7: {...}, ...}}   (missing models absent)
+Every comparison is at the SAME calibrated coverage: threshold from the val split, applied to test.
 """
-import pandas as pd  # noqa: F401  (used by implementations)
+import pandas as pd
 
-from . import metrics  # noqa: F401
+from . import metrics
+
+
+def _score(model, split, kind):
+    s = model[split]
+    return s["sr"] if kind == "sr" else s["g_logit"]
+
+
+def _at(model, c, kind, score_fn=None):
+    """Calibrate on val, apply on test. Returns (coverage, risk, accept mask, test err)."""
+    val = _score(model, "val", kind) if score_fn is None else score_fn("val")
+    test = _score(model, "test", kind) if score_fn is None else score_fn("test")
+    tau = metrics.calibrate_threshold(val, c)
+    cov, risk, acc = metrics.selective_metrics(test, model["test"]["err"], tau)
+    return cov, risk, acc
 
 
 def comparison_table(res, n_boot=1000):
-    """
-    One row per trained SelectiveNet target coverage c, thresholds calibrated on val and applied to test.
-
-    Columns (match explainer.ipynb cell 35):
-        'coverage c', 'SR risk %', 'SelectiveNet (g) risk %', 'relative improvement %',
-        'SR - SN, 95% CI (points)', 'SR on SelectiveNet f risk %'
-    The 3rd method (SR on SelectiveNet's f) separates "better selector g" from "better representation".
-
-    Returns:
-        pandas.DataFrame, rounded to 2 decimals.
-    """
-    raise NotImplementedError("Reina: implement comparison_table (see explainer.ipynb cell 35)")
+    """One row per trained SelectiveNet target c: SR vs SelectiveNet g vs SR on SelectiveNet's f, risk in %."""
+    base, rows = res["baseline"], []
+    for c, sn in sorted(res["selectivenet"].items()):
+        _, r_sr, a_sr = _at(base, c, "sr")
+        _, r_sn, a_sn = _at(sn, c, "g")
+        _, r_sf, _ = _at(sn, c, "sr")
+        lo, hi = metrics.bootstrap_risk_diff(base["test"]["err"], a_sr, sn["test"]["err"], a_sn, n_boot)
+        rows.append({"coverage c": c, "SR risk %": 100 * r_sr, "SelectiveNet (g) risk %": 100 * r_sn,
+                     "relative improvement %": 100 * (r_sr - r_sn) / r_sr,
+                     "SR - SN, 95% CI (points)": f"[{100 * lo:+.2f}, {100 * hi:+.2f}]",
+                     "SR on SelectiveNet f risk %": 100 * r_sf})
+    return pd.DataFrame(rows).round(2)
 
 
 def calibration_table(res):
-    """OWNER: Divya.
-    
-    Test coverage before/after calibration (explainer.ipynb cell 30):
-    'target c', 'SelectiveNet, g >= 0.5', 'SelectiveNet, calibrated', 'Softmax Response, calibrated'.
-    """
-    raise NotImplementedError("Divya: implement calibration_table (see explainer.ipynb cell 30)")
+    """OWNER: Divya. Test coverage before/after calibration."""
+    base, rows = res["baseline"], []
+    for c, sn in sorted(res["selectivenet"].items()):
+        raw = float((sn["test"]["g_logit"] >= 0).mean())          # paper's rule: g >= 0.5
+        rows.append({"target c": c, "SelectiveNet, g >= 0.5": 100 * raw,
+                     "SelectiveNet, calibrated": 100 * _at(sn, c, "g")[0],
+                     "Softmax Response, calibrated": 100 * _at(base, c, "sr")[0]})
+    return pd.DataFrame(rows).round(2)
 
 
 def trained_vs_calibrated_matrix(res):
-    """OWNER: Divya. Rows = coverage trained for, columns = coverage calibrated to, entries = test selective risk % (cell 39)."""
-    raise NotImplementedError("Divya: implement trained_vs_calibrated_matrix (see explainer.ipynb cell 39)")
+    """OWNER: Divya. Rows = coverage trained for, columns = coverage calibrated to, entries = test selective risk %."""
+    cols = sorted(res["selectivenet"])
+    data = {f"calibrated to {c}": [100 * _at(res["selectivenet"][t], c, "g")[1] for t in cols] for c in cols}
+    return pd.DataFrame(data, index=[f"trained for {t}" for t in cols]).round(2)
