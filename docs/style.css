@@ -216,3 +216,4 @@ section::before { content: ""; position: absolute; top: 0; left: 8%; right: 8%; 
 .v-no { border-color: var(--bad); background: #dc3c3d14; } .v-no b { color: var(--bad); }
 .v-maybe { border-color: #d9a400; background: #d9a40014; } .v-maybe b { color: #d9a400; }
 @media (max-width: 700px) { .pb { grid-template-columns: 110px 1fr 50px; } .fxh, .fxr { grid-template-columns: 70px 1fr 1fr; } }
+canvas.strip { display: block; margin: 14px 0; max-width: 100%; }

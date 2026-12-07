@@ -89,6 +89,15 @@
   /** Which way does a 95% interval for (other - SelectiveNet) point? +1 SelectiveNet better, -1 worse, 0 cannot tell. */
   Viz.sign = ci => ci[0] > 0 ? 1 : ci[1] < 0 ? -1 : 0;
 
+  /** Verdict (rule-based) on shift.json: at the worst severity of each corruption, does SelectiveNet refuse more AND err less than confidence? */
+  Viz.shiftVerdict = function (S) {
+    const rs = S.kinds.map(k => { const c = S.curves[k], n = c.levels.length - 1; return { k, dcov: c.cov_SR[n] - c.cov_SN[n], dr: c.risk_SR[n] - c.risk_SN[n] }; });
+    const good = rs.filter(r => r.dcov > 0.03 && r.dr > 0), bad = rs.filter(r => r.dr < -0.01), n = rs.length, ctx = { data: S };
+    return good.length === n ? Viz.verdict("yes", "At the worst severity SelectiveNet refuses more than confidence rejection and keeps a lower error rate, for every corruption.", ctx)
+      : bad.length === n ? Viz.verdict("no", "SelectiveNet’s kept answers are worse than confidence rejection’s at the worst severity, for every corruption.", ctx)
+      : Viz.verdict("maybe", `Mixed: SelectiveNet steps back more and errs less for ${good.length} of ${n} corruptions (${good.map(r => r.k).join(", ") || "none"}). Thresholds fixed on clean data; one seed.`, ctx);
+  };
+
   Viz.verdict = function (kind, text, ctx) {
     const lab = { yes: "✓ Holds here", no: "✗ Doesn't hold here", maybe: "? Can't tell" }[kind];
     return `<div class="verdict v-${kind}"><b>${lab}</b> ${text}${ctx && ctx.data.mock ? ' <em>· mock data</em>' : ""}</div>`;
