@@ -124,7 +124,7 @@ There's a catch: we chose $\tau$ using the calibration images themselves, so Hoe
 
 | Target $c$ | SelectiveNet, $g \ge 0.5$ | SelectiveNet, calibrated | Baseline, calibrated |
 |:---:|:---:|:---:|:---:|
-| 0.70 | *[Placeholder]* | *[Placeholder]* | *[Placeholder]* |
+| 0.70 | *[Placeholder]* | *[Placeholder]* | 70.15 |
 | 0.80 | 82.43 | 80.08 | 79.86 |
 | 0.90 | 92.74 | 90.32 | 89.18 |
 
@@ -169,9 +169,9 @@ Swapping $g$ for confidence on the same network brings the error down from 2.46%
 | Network | Used at 0.70 | Used at 0.80 | Used at 0.90 |
 |:---|:---:|:---:|:---:|
 | SelectiveNet trained for 0.70 | *[Placeholder]* | *[Placeholder]* | *[Placeholder]* |
-| SelectiveNet trained for 0.80 | *[Placeholder]* | **2.46** | **4.26** |
-| SelectiveNet trained for 0.90 | *[Placeholder]* | 2.69 | 4.41 |
-| Baseline (one network) | *[Placeholder]* | 1.36 | 3.29 |
+| SelectiveNet trained for 0.80 | **1.37** | **2.46** | **4.26** |
+| SelectiveNet trained for 0.90 | 1.67 | 2.69 | 4.41 |
+| Baseline (one network) | 0.63 | 1.36 | 3.29 |
 
 The network trained for 80% is the best SelectiveNet at 80%, but surprisingly it's also better at 90% than the one trained for 90%. And the single baseline has the lowest error in every column.
 
