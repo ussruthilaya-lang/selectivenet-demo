@@ -85,6 +85,12 @@ figure { margin: 6pt 0; text-align: center; break-inside: avoid; } figure img { 
 .cap { break-after: avoid; margin-bottom: 1pt; font-size: 9.3pt; }
 .ctx { border-left: 3.5pt solid #14304f; background: #f2f5f8; padding: 6pt 11pt 7pt; margin: 8pt 0 6pt; font-size: 9.4pt; break-inside: avoid; }
 .ctx h3 { margin: 0 0 2pt; font-size: 10.5pt; color: #14304f; }
+.arch { display: flex; align-items: center; gap: 6pt; margin: 6pt 0 2pt; flex-wrap: nowrap; }
+.arch .bx { border: 0.9pt solid #14304f; background: #fff; border-radius: 4pt; padding: 3pt 7pt; font-size: 8.6pt; font-weight: 600; text-align: center; line-height: 1.2; }
+.arch .bx small { display: block; font-weight: 400; font-size: 7.4pt; color: #555; } .arch .ar { color: #14304f; font-size: 11pt; }
+.arch .body { background: #e8edf2; } .arch .heads { display: flex; flex-direction: column; gap: 3pt; } .arch .heads .bx { text-align: left; }
+.arch .f { border-left: 3pt solid #2a6fb0; } .arch .g { border-left: 3pt solid #14304f; } .arch .h { border-left: 3pt dashed #777; color: #444; }
+.archnote { font-size: 8.4pt; color: #444; margin-top: 3pt; }
 .byline { color: #555; font-size: 9.3pt; margin: 2pt 0 4pt; }
 .form { break-before: page; } .form h1 { font-size: 17pt; margin-bottom: 3pt; } .form .lead { margin: 2pt 0 7pt; color: #444; font-size: 9.5pt; }
 .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin: 4pt 0 6pt; } .meta div { border-bottom: 0.8pt solid #555; padding-top: 12pt; font-size: 8.5pt; color: #444; }
@@ -102,8 +108,11 @@ def build():
     body = md_to_html(md)
     context = ('<div class="ctx"><h3>Context</h3>An image classifier normally answers every image. A <em>selective</em> classifier may say &ldquo;I don&rsquo;t know&rdquo;. '
                '<b>Coverage</b> is the share of images it answers. <b>Selective risk</b> is how often it is wrong among the images it did answer (lower is better). '
-               '<b>Baseline</b>: train an ordinary classifier and refuse the images it is least confident about. <b>SelectiveNet</b>: train the network to decide what to refuse as part of training. '
-               'We compare the two at the <em>same</em> coverage.</div>')
+               '<b>Baseline</b>: train an ordinary classifier and refuse the images it is least confident about. <b>SelectiveNet</b>: one shared network body feeds three outputs: <em>f</em> predicts the class, <em>g</em> gives a 0&ndash;1 score for &ldquo;should I answer this image?&rdquo;, and a helper head is used only during training. It is trained with a loss that rewards few mistakes on the answered images and penalises answering fewer images than a chosen target. '
+               'We compare the two at the <em>same</em> coverage.'
+               '<div class="arch"><span class="bx">image</span><span class="ar">&rarr;</span><span class="bx body">shared body<small>convolutions &rarr; 512 numbers</small></span><span class="ar">&rarr;</span>'
+               '<span class="heads"><span class="bx f"><b>f</b> predict<small>which class</small></span><span class="bx g"><b>g</b> select<small>answer this one? 0&ndash;1</small></span><span class="bx h"><b>h</b> helper<small>training only</small></span></span></div>'
+               '<div class="archnote">The baseline has the same body and <em>f</em>, but no <em>g</em> and no helper.</div></div>')
     body = body.replace("</h1>", "</h1>" + context, 1)
     body = re.sub(r"(</div>)\s*<p>(CS7150 Team 11[^<]*)</p>", r'<p class="byline"></p>', body, count=1)
     rate_rows = "".join(f'<tr><td>{r}</td>' + "".join('<td><span class="o"></span></td>' for _ in range(5)) + "</tr>" for r in RATINGS)

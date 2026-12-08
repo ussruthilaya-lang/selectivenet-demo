@@ -19,7 +19,7 @@ We reproduced SelectiveNet on CIFAR-10 and asked: at the same coverage, does *le
 
 - Trained a baseline classifier and three SelectiveNets (target coverage 0.7, 0.8, 0.9) on CIFAR-10: 40 epochs, 45,000 training images, 5,000 held-out images for calibrating thresholds, 10,000 test images.
 - Compared both methods at the same coverage. Thresholds are set on the 5,000 held-out images and applied unchanged to the test images, so no label from the test set is used to pick a threshold.
-- Built the demo (`docs/`): the idea, model internals, results with a live coverage slider, and the corruption extension.
+- Built an interactive demo (available to show on request): the idea, model internals, results with a live coverage slider, and the corruption extension.
 
 ## 2 Results
 
@@ -69,6 +69,12 @@ With no refusing at all, the paper's network makes 6.79% errors; our baseline ma
 | trained c=0.8 | 1.37 | 2.46 | 4.26 |
 | trained c=0.9 | 1.73 | 2.64 | 4.07 |
 | Softmax Response (one model) | 0.60 | 1.44 | 3.59 |
+
+**Possible reasons (we have not tested these).**
+
+- **Shorter training.** The selection head has to learn which images to answer while the classifier is still improving; 40 epochs may not be enough for it to settle, and the paper trains for 300.
+- **Smaller network.** Ours is a smaller VGG-style network than the paper's VGG-16, so the shared body may give the selection head less to work with.
+- **One run per model.** A single training run can land better or worse by chance. At 90% coverage our teammates' independent rerun moved each method's risk by up to 0.33 points; the gaps at 70% and 80% coverage (0.60, 1.02 points) are larger than that, but we only repeated 90%, so this is not a proper variance estimate.
 
 ## 4 How stable is this?
 
