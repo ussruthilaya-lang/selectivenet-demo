@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Project review: Team 11</title><style>
+@page { size: Letter; margin: 0.55in 0.65in; }
+* { box-sizing: border-box; }
+body { font: 9.8pt/1.4 "Segoe UI", Arial, sans-serif; color: #1b1b1b; }
+h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6pt; color: #14304f; }
+h2 { font-size: 12.5pt; margin: 10pt 0 3pt; color: #14304f; padding-bottom: 2pt; border-bottom: 0.8pt solid #b8c2cc; break-after: avoid; }
+p { margin: 4pt 0; } ul { margin: 4pt 0 4pt 16pt; padding: 0; } li { margin: 1.5pt 0; }
+code { font: 9pt Consolas, monospace; background: #f0f2f4; padding: 0 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9pt; break-inside: avoid; }
+th, td { border-bottom: 0.5pt solid #c9d0d6; padding: 2.6pt 6pt; text-align: right; } td { white-space: nowrap; } th { background: #e8edf2; font-weight: 600; color: #14304f; border-bottom: 0.9pt solid #8795a3; }
+td:first-child, th:first-child { text-align: left; } tbody tr:nth-child(even) td { background: #f6f8fa; }
+figure { margin: 6pt 0; text-align: center; break-inside: avoid; } figure img { max-width: 52%; } figcaption { font-size: 8.8pt; color: #444; text-align: left; margin-top: 2pt; }
+.cap { break-after: avoid; margin-bottom: 1pt; font-size: 9.3pt; }
+.ctx { border-left: 3.5pt solid #14304f; background: #f2f5f8; padding: 6pt 11pt 7pt; margin: 8pt 0 6pt; font-size: 9.4pt; break-inside: avoid; }
+.ctx h3 { margin: 0 0 2pt; font-size: 10.5pt; color: #14304f; }
+.byline { color: #555; font-size: 9.3pt; margin: 2pt 0 4pt; }
+.form { break-before: page; } .form h1 { font-size: 17pt; margin-bottom: 3pt; } .form .lead { margin: 2pt 0 7pt; color: #444; font-size: 9.5pt; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin: 4pt 0 6pt; } .meta div { border-bottom: 0.8pt solid #555; padding-top: 12pt; font-size: 8.5pt; color: #444; }
+.rate { width: 100%; border-collapse: collapse; margin: 3pt 0 2pt; } .rate th, .rate td { border: 0.6pt solid #aab3bb; background: #fff !important; text-align: center; padding: 2pt; font-size: 8.8pt; color: #1b1b1b; }
+.rate td:first-child, .rate th:first-child { text-align: left; width: 58%; padding-left: 6pt; } .rate td { height: 17pt; } .rate .o { display: inline-block; width: 10.5pt; height: 10.5pt; border: 1pt solid #444; border-radius: 50%; background: #fff; }
+.scale { font-size: 8.5pt; color: #555; margin: 1pt 0 0; }
+.q { margin: 8pt 0 2pt; font-weight: 600; font-size: 9.6pt; break-after: avoid; }
+.box { border: 1pt solid #555; background: #fff; height: var(--h); margin-bottom: 2pt; }
+.foot { font-size: 8.3pt; color: #666; margin-top: 7pt; }
+</style></head><body><h1>When Should a Vision Model Say "I Don't Know"? Project review report</h1><div class="ctx"><h3>Context</h3>An image classifier normally answers every image. A <em>selective</em> classifier may say &ldquo;I don&rsquo;t know&rdquo;. <b>Coverage</b> is the share of images it answers. <b>Selective risk</b> is how often it is wrong among the images it did answer (lower is better). <b>Baseline</b>: train an ordinary classifier and refuse the images it is least confident about. <b>SelectiveNet</b>: train the network to decide what to refuse as part of training. We compare the two at the <em>same</em> coverage.</div>
+<p>CS7150 Team 11: Sruthilaya, Reina, Divya. Paper: Geifman &amp; El-Yaniv, <em>SelectiveNet</em>, ICML 2019.</p>
+<h2>Summary</h2>
+<p>We reproduced SelectiveNet on CIFAR-10 and asked whether learning to abstain beats simply thresholding a classifier's confidence, at the same coverage. In our runs it did not: SelectiveNet's mistakes among answered images were higher than the baseline's at all 3 coverages, and the 95% intervals exclude zero. The paper reports the opposite. Our setup is smaller than the paper's (40 epochs against 300, a smaller network, one training run per model), so we report this as "not reproduced under our budget", not as a refutation. We also built an interactive demo with four tabs and tested both methods under blur, noise and occlusion.</p>
+<h2>1 What we did</h2>
+<ul><li>Trained a baseline classifier and three SelectiveNets (target coverage 0.7, 0.8, 0.9) on CIFAR-10: 40 epochs, 45,000 training images, 5,000 held-out images for calibrating thresholds, 10,000 test images.</li><li>Compared both methods at the same coverage. Thresholds are set on the 5,000 held-out images and applied unchanged to the test images, so no label from the test set is used to pick a threshold.</li><li>Built the demo (<code>docs/</code>): the idea, model internals, results with a live coverage slider, and the corruption extension.</li></ul>
+<h2>2 Results</h2>
+<p class="cap"><b>Table 1.</b> Mistakes among the answered images (selective risk, %), CIFAR-10, same coverage. Lower is better. Paper values are from its Table 2; ours are measured on the 10,000 test images.</p>
+<table><thead><tr><th>Coverage</th><th>Paper: confidence</th><th>Paper: SelectiveNet</th><th>Paper: SelectiveNet is</th><th>Ours: confidence</th><th>Ours: SelectiveNet</th><th>Ours: SelectiveNet is</th><th>Ours: gap, 95% interval (points)</th></tr></thead><tbody><tr><td>70%</td><td>0.42</td><td>0.32</td><td>24% lower</td><td>0.60</td><td>1.20</td><td>101% higher</td><td>[-0.87, -0.33]</td></tr><tr><td>80%</td><td>1.05</td><td>0.86</td><td>18% lower</td><td>1.44</td><td>2.46</td><td>71% higher</td><td>[-1.35, -0.64]</td></tr><tr><td>90%</td><td>2.89</td><td>2.43</td><td>16% lower</td><td>3.59</td><td>4.07</td><td>13% higher</td><td>[-0.92, -0.06]</td></tr></tbody></table>
+<p>With no refusing at all, the paper's network makes 6.79% errors; our baseline makes 7.96% and our SelectiveNets 8.03%, 7.60%, 7.41% (c = 0.7, 0.8, 0.9). The classifiers are comparably accurate, so the difference is in which images each method chooses to answer.</p>
+<figure><img src="file:///D:/Sruthi/LevelUP/NU/DL/Final_Project/selectivenet-demo/report/figures/risk_coverage.png" alt="Risk-coverage curves">
+<figcaption><b>Figure 1.</b> Risk against coverage for the baseline and each SelectiveNet; dashed lines rank each SelectiveNet by its own confidence instead of its selection head.</figcaption></figure>
+<h2>3 Why might SelectiveNet lose here?</h2>
+<p><b>Is it the selection head or the features?</b> Table 2 ranks the same SelectiveNet network by plain confidence instead of by its selection head g. Confidence did as well as or better than g at 3 of 3 coverages, which suggests the classifier SelectiveNet learned is fine and the selection head is the weaker part.</p>
+<p class="cap"><b>Table 2.</b> Selective risk (%) at the same coverage.</p>
+<table><thead><tr><th>Coverage</th><th>Baseline, confidence</th><th>SelectiveNet, g head</th><th>SelectiveNet's own classifier, confidence</th></tr></thead><tbody><tr><td>0.7</td><td>0.60</td><td>1.20</td><td>0.56</td></tr><tr><td>0.8</td><td>1.44</td><td>2.46</td><td>1.33</td></tr><tr><td>0.9</td><td>3.59</td><td>4.07</td><td>3.11</td></tr></tbody></table>
+<p><b>Do the scores hit the coverage we ask for?</b> The paper's rule (answer when g ≥ 0.5) overshoots the target by up to 3.1 points; a threshold calibrated on held-out images lands within the Hoeffding bound of ±1.9 points (95%).</p>
+<p class="cap"><b>Table 3.</b> Test coverage actually reached.</p>
+<table><thead><tr><th>Target coverage (%)</th><th>SelectiveNet, rule g ≥ 0.5 (%)</th><th>SelectiveNet, calibrated (%)</th><th>Baseline, calibrated (%)</th></tr></thead><tbody><tr><td>70</td><td>73.1</td><td>70.1</td><td>68.8</td></tr><tr><td>80</td><td>82.4</td><td>80.1</td><td>79.7</td></tr><tr><td>90</td><td>92.3</td><td>89.3</td><td>90.4</td></tr></tbody></table>
+<p><b>Is one network per coverage worth it?</b> Table 4 uses each SelectiveNet at coverages it was not trained for. The single baseline is best in every column.</p>
+<p class="cap"><b>Table 4.</b> Selective risk (%) of a network (row) calibrated to a coverage (column).</p>
+<table><thead><tr><th>Network</th><th>calibrated to 0.7</th><th>calibrated to 0.8</th><th>calibrated to 0.9</th></tr></thead><tbody><tr><td>trained c=0.7</td><td>1.20</td><td>2.26</td><td>4.52</td></tr><tr><td>trained c=0.8</td><td>1.37</td><td>2.46</td><td>4.26</td></tr><tr><td>trained c=0.9</td><td>1.73</td><td>2.64</td><td>4.07</td></tr><tr><td>Softmax Response (one model)</td><td>0.60</td><td>1.44</td><td>3.59</td></tr></tbody></table>
+<h2>4 How stable is this?</h2>
+<p>We have one training run per model, so we cannot measure seed-to-seed variation directly. Our teammates independently trained the baseline and the c = 0.9 SelectiveNet with the same settings; pairing those runs gives a second comparison at 90% coverage.</p>
+<table><thead><tr><th>Coverage</th><th>Run</th><th>Baseline</th><th>SelectiveNet</th><th>Baseline minus SelectiveNet (points)</th></tr></thead><tbody><tr><td>90%</td><td>main run</td><td>3.59%</td><td>4.07%</td><td>-0.48</td></tr><tr><td>90%</td><td>independent rerun (other teammates, same settings)</td><td>3.29%</td><td>4.41%</td><td>-1.12</td></tr></tbody></table>
+<p>The baseline wins in both pairs, but the size of the gap varies, so the sign is consistent and the size is not well pinned down. More seeds are the next step.</p>
+<h2>5 Extension: images that get worse</h2>
+<p>Thresholds were fixed on clean images. Each row applies one corruption level to all 10,000 test images. "Answered" is the share each method still answers; "wrong" is the share of those answers that are wrong ("–" when a method answers almost nothing).</p>
+<table><thead><tr><th>Corruption</th><th>Baseline answered</th><th>Baseline wrong</th><th>SelectiveNet answered</th><th>SelectiveNet wrong</th></tr></thead><tbody><tr><td>noise 0.04 (mild)</td><td>73%</td><td>12.8%</td><td>85%</td><td>20.7%</td></tr><tr><td>noise 0.2 (worst)</td><td>58%</td><td>85.8%</td><td>98%</td><td>89.6%</td></tr><tr><td>blur 0.5 (mild)</td><td>87%</td><td>4.5%</td><td>85%</td><td>4.9%</td></tr><tr><td>blur 2.5 (worst)</td><td>43%</td><td>83.5%</td><td>0%</td><td>–</td></tr><tr><td>occlusion 6.0 (mild)</td><td>86%</td><td>4.7%</td><td>86%</td><td>5.7%</td></tr><tr><td>occlusion 22.0 (worst)</td><td>36%</td><td>55.7%</td><td>35%</td><td>62.7%</td></tr></tbody></table>
+<p>Under noise SelectiveNet keeps answering (its selection score barely reacts); under strong blur it stops answering almost everything. The baseline's confidence changes more gradually. At the highest severities both methods are wrong most of the time, so no selector looks good there. This is one model pair and synthetic corruptions.</p>
+<h2>6 Limitations</h2>
+<ul><li>40 training epochs and a smaller network, against 300 epochs and VGG-16 in the paper.</li><li>One training run per model; the interval in Table 1 covers test-set noise only.</li><li>CIFAR-10 only, and each coverage needs its own SelectiveNet.</li><li>Corruptions are synthetic, not real camera shift.</li></ul>
+<h2>7 What is left</h2>
+<ul><li>Extra training seeds (waiting on GPU time) to measure run-to-run variation.</li><li>Longer training, to test whether the gap closes at the paper's budget.</li></ul>
+<h2>8 Who did what</h2>
+<p>Sruthilaya: pipeline, training, demo, extension. Reina: evaluation tables and plots, results and assessment write-up. Divya: model-internals panels, calibration and coverage checks, method write-up.</p>
+<h2>References</h2>
+<p>Geifman, Y. and El-Yaniv, R. (2019). SelectiveNet: A deep neural network with an integrated reject option. ICML, PMLR 97.</p>
+<section class="form">
+<h1>Feedback for Team 11</h1>
+<p class="lead">Thank you for reading. A few minutes is plenty: short answers are fine, and &ldquo;I did not understand this&rdquo; is a useful answer. Please hand this page back to us.</p>
+<div class="meta"><div>Your name (optional)</div><div>Your team</div></div>
+<table class="rate"><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Our question is clear.</td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td></tr><tr><td>The tables and figure are easy to read.</td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td></tr><tr><td>Our conclusion follows from the evidence shown.</td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td></tr><tr><td>We are honest about the limits of our setup.</td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td><td><span class="o"></span></td></tr></table>
+<p class="scale">Circle one per row: 1 = strongly disagree, 5 = strongly agree.</p>
+<div class="q">1. In one or two sentences, what did we find?</div><div class="box" style="--h:1.05in"></div><div class="q">2. What was hardest to understand (a table, a figure, a term)?</div><div class="box" style="--h:1.05in"></div><div class="q">3. What one extra experiment or fix would help this work most?</div><div class="box" style="--h:1.05in"></div><div class="q">4. Strongest part, weakest part, and anything else you want to tell us.</div><div class="box" style="--h:1.7in"></div>
+<p class="foot">Team 11 &middot; CS7150 &middot; Sruthilaya, Reina, Divya &middot; Thank you.</p>
+</section></body></html>
