@@ -32,9 +32,9 @@ We compare two ways of letting an image classifier decline to answer: a learned 
 **Metrics.** Each method ranks images by a score $s(x)$: the confidence for the baseline, the selection score for SelectiveNet. Given a threshold $\tau$, an image is *answered* if $s(x) \ge \tau$ and *declined* otherwise. On a set of $n$ images, we measure:
 
 $$
-\text{coverage} = \frac{\#\{\text{answered images}\}}{n},
+\text{coverage} = \frac{\text{number of answered images}}{n},
 \qquad
-\text{selective risk} = \frac{\#\{\text{answered images that are wrong}\}}{\#\{\text{answered images}\}}.
+\text{selective risk} = \frac{\text{number of answered images that are wrong}}{\text{number of answered images}}.
 $$
 
 In words, *coverage* is the fraction of images the classifier answers, and *selective risk* is its error rate **among the answered images only**. We report selective risk as a percentage, which can be read as "mistakes per 100 answers".
