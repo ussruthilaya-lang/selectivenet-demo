@@ -38,7 +38,7 @@ how it learned to refuse, and what makes it fail. The page also **argues against
 | Train **baseline** (confidence rejection) | Reina (planned: Sruthilaya) | ✅ 2026-12-07 | `results/baseline/`, 40 epochs, full-coverage test error 7.75% |
 | Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
 | Train SelectiveNet **c = 0.8** | Reina | ✅ 2026-12-06 | 40 epochs, full-coverage test error 7.60%. |
-| Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
+| Train SelectiveNet **c = 0.9** | Divya | 🟡 | running on Colab T4 |
 
 ## B. Page panels (all in `docs/`, one panel per person so we don't collide)
 | Panel | What the visitor does / sees | Who | Status | Notes |
