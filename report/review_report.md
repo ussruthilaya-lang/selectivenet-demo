@@ -6,7 +6,14 @@ CS7150 Team 11: Sruthilaya, Reina, Divya. Paper: Geifman & El-Yaniv, *SelectiveN
 
 ## Summary
 
-We reproduced SelectiveNet on CIFAR-10 and asked whether learning to abstain beats simply thresholding a classifier's confidence, at the same coverage. In our runs it did not: SelectiveNet's mistakes among answered images were higher than the baseline's at all 3 coverages, and the 95% intervals exclude zero. The paper reports the opposite. Our setup is smaller than the paper's (40 epochs against 300, a smaller network, one training run per model), so we report this as "not reproduced under our budget", not as a refutation. We also built an interactive demo with four tabs and tested both methods under blur, noise and occlusion.
+We reproduced SelectiveNet on CIFAR-10 and asked: at the same coverage, does *learning* to abstain beat simply thresholding a classifier's confidence? Our setup is smaller than the paper's (40 epochs against 300, a smaller network, one training run per model), so we report results as "not reproduced under our budget", not as a refutation.
+
+**Key findings**
+
+- **Not reproduced (Table 1).** The paper has SelectiveNet 16–24% lower in mistakes than confidence rejection; in our runs it is 13–101% higher, with 95% intervals that exclude zero.
+- **The selection head is the weak part (Table 2).** Ranking SelectiveNet's own classifier by plain confidence beats its selection head at 3 of 3 coverages.
+- **Same direction in a second pair of runs (section 4).** At 90% coverage the baseline is lower by 0.48 and 1.12 points; only one coverage was repeated, so this is not yet a seed study.
+- **Brittle under image corruption (section 5).** SelectiveNet keeps answering noisy images (98% answered against 58% for the baseline) and stops answering blurry ones (0% answered).
 
 ## 1 What we did
 

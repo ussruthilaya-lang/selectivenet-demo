@@ -40,8 +40,10 @@ def md_to_html(md):
                 rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")]); i += 1
             rows = [r for r in rows if not all(set(c) <= set("-: ") for c in r)]
             head, body = rows[0], rows[1:]
-            out.append("<table><thead><tr>" + "".join(f"<th>{inline(c)}</th>" for c in head) + "</tr></thead><tbody>" +
-                       "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table>")
+            numeric = re.compile(r"^[\s\[\]\-+–.,0-9%]*(lower|higher)?$")
+            al = ["left" if j == 0 or not all(numeric.match(r[j]) for r in body) else "right" for j in range(len(head))]
+            out.append("<table><thead><tr>" + "".join(f'<th style="text-align:{al[j]}">{inline(c)}</th>' for j, c in enumerate(head)) + "</tr></thead><tbody>" +
+                       "".join("<tr>" + "".join(f'<td style="text-align:{al[j]}">{inline(c)}</td>' for j, c in enumerate(r)) + "</tr>" for r in body) + "</tbody></table>")
             continue
         if ln.startswith("- "):
             items = []
@@ -63,10 +65,9 @@ def md_to_html(md):
 
 RATINGS = ["Our question is clear.", "The tables and figure are easy to read.", "Our conclusion follows from the evidence shown.", "We are honest about the limits of our setup."]
 QUESTIONS = [
-    ("In one or two sentences, what did we find?", "1.05in"),
-    ("What was hardest to understand (a table, a figure, a term)?", "1.05in"),
-    ("What one extra experiment or fix would help this work most?", "1.05in"),
-    ("Strongest part, weakest part, and anything else you want to tell us.", "1.7in"),
+    ("What worked well?", "1.2in"),
+    ("What was unclear or confusing (a table, a figure, a term)?", "1.2in"),
+    ("What would you change or add?", "1.6in"),
 ]
 
 CSS = """
@@ -74,13 +75,13 @@ CSS = """
 * { box-sizing: border-box; }
 body { font: 9.8pt/1.4 "Segoe UI", Arial, sans-serif; color: #1b1b1b; }
 h1 { font-size: 20pt; line-height: 1.2; margin: 0 0 6pt; color: #14304f; }
-h2 { font-size: 12.5pt; margin: 10pt 0 3pt; color: #14304f; padding-bottom: 2pt; border-bottom: 0.8pt solid #b8c2cc; break-after: avoid; }
-p { margin: 4pt 0; } ul { margin: 4pt 0 4pt 16pt; padding: 0; } li { margin: 1.5pt 0; }
+h2 { font-size: 12.5pt; margin: 8pt 0 3pt; color: #14304f; padding-bottom: 2pt; border-bottom: 0.8pt solid #b8c2cc; break-after: avoid; }
+p { margin: 4pt 0; } p:has(+ table), p:has(+ .cap) { break-after: avoid; } ul { margin: 4pt 0 6pt 16pt; padding: 0; } li { margin: 3pt 0; }
 code { font: 9pt Consolas, monospace; background: #f0f2f4; padding: 0 2pt; }
 table { border-collapse: collapse; width: 100%; margin: 4pt 0 9pt; font-size: 9pt; break-inside: avoid; }
-th, td { border-bottom: 0.5pt solid #c9d0d6; padding: 2.6pt 6pt; text-align: right; } td { white-space: nowrap; } th { background: #e8edf2; font-weight: 600; color: #14304f; border-bottom: 0.9pt solid #8795a3; }
+th, td { border-bottom: 0.5pt solid #c9d0d6; padding: 2pt 6pt; text-align: right; } td { white-space: nowrap; } th { background: #e8edf2; font-weight: 600; color: #14304f; border-bottom: 0.9pt solid #8795a3; }
 td:first-child, th:first-child { text-align: left; } tbody tr:nth-child(even) td { background: #f6f8fa; }
-figure { margin: 6pt 0; text-align: center; break-inside: avoid; } figure img { max-width: 52%; } figcaption { font-size: 8.8pt; color: #444; text-align: left; margin-top: 2pt; }
+figure { margin: 6pt 0; text-align: center; break-inside: avoid; } figure img { max-width: 46%; } figcaption { font-size: 8.8pt; color: #444; text-align: left; margin-top: 2pt; }
 .cap { break-after: avoid; margin-bottom: 1pt; font-size: 9.3pt; }
 .ctx { border-left: 3.5pt solid #14304f; background: #f2f5f8; padding: 6pt 11pt 7pt; margin: 8pt 0 6pt; font-size: 9.4pt; break-inside: avoid; }
 .ctx h3 { margin: 0 0 2pt; font-size: 10.5pt; color: #14304f; }
