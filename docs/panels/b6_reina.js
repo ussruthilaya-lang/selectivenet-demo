@@ -5,7 +5,7 @@
 Panels.register("b6r", function (el, ctx) {
   const { C, data, Core, state } = ctx, pct = Viz.pct;
   el.innerHTML = `
-    <div class="label">06a · CRITIC: REINA</div>
+    <div class="label">CRITIC: REINA</div>
     <h3>Why abstain? Why this paper? What does refusing cost?</h3>
     <div class="q" id="c1"></div><div class="q" id="c2"></div><div class="q" id="c6"></div>`;
 

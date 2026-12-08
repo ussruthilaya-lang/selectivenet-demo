@@ -9,8 +9,10 @@ Panels.register("b7", function (el, ctx) {
   const st = { c: 0.7, lam: 32 };
 
   el.innerHTML = `
-    <div class="label">03 · HOW IT LEARNS</div>
-    <h2>Watch the selection head learn</h2>
+    <div class="label">HOW IT LEARNS</div>
+    <h2>How the model learns which images to answer</h2>
+    <p class="lede">This is the selection head <b>g</b> being trained, shown on <b>20 made-up images</b>. Each bar is one image, from the easiest on the left to the hardest on the right. The bar’s height is how much the model <em>wants to answer</em> it: <b>tall = answer, flat = refuse</b>. You choose how many images it should answer. Press <b>Restart</b> and watch: easy images rise, hard images sink, and the dashed line is the cutoff between them.</p>
+    <ol class="try"><li>Move <b>Target coverage</b>: ask for more images and the cutoff moves right, so harder images get answered.</li><li>Set <b>Penalty λ</b> to 0: nothing forces it to answer enough images, and it collapses to answering almost none. That is why the loss has a penalty.</li></ol>
     <div class="controls">
       <label>Target coverage <output id="b7-cv"></output><input id="b7-c" type="range" min="40" max="95" value="70"></label>
       <label>Penalty λ <output id="b7-lv"></output><input id="b7-l" type="range" min="0" max="64" value="32"></label>
@@ -29,10 +31,10 @@ Panels.register("b7", function (el, ctx) {
     const s = Core.tugState(losses, z, st.c, st.lam);
     el.querySelector("#b7-cv").textContent = Math.round(st.c * 100) + "%"; el.querySelector("#b7-lv").textContent = st.lam;
     el.querySelector("#b7-cards").innerHTML = `
-      <div class="card"><span>Coverage</span><b>${(100 * s.phi).toFixed(1)}%</b><small>target ${Math.round(st.c * 100)}%</small></div>
-      <div class="card"><span>Risk on answered</span><b>${s.r.toFixed(3)}</b><small>average loss, weighted by g</small></div>
-      <div class="card"><span>Threshold ℓ*</span><b>${s.lstar.toFixed(3)}</b><small>below it → push to answer</small></div>
-      <div class="card"><span>Step</span><b>${steps}</b><small>${settled ? "settled" : run ? "learning…" : "paused"}</small></div>`;
+      <div class="card"><span>Share answered</span><b>${(100 * s.phi).toFixed(1)}%</b><small>target ${Math.round(st.c * 100)}%</small></div>
+      <div class="card"><span>Average loss of answered images</span><b>${s.r.toFixed(3)}</b><small>lower = fewer mistakes</small></div>
+      <div class="card"><span>Cutoff ℓ* (dashed line)</span><b>${s.lstar.toFixed(3)}</b><small>images with loss below it are pushed to answer</small></div>
+      <div class="card"><span>Images answered</span><b>${z.filter(v => v > 0).length} of ${M}</b><small>${settled ? "settled" : run ? "learning…" : "paused"}</small></div>`;
 
     const dpr = devicePixelRatio || 1, W = bars.clientWidth || 600, H = 250;
     bars.width = W * dpr; bars.height = H * dpr; bars.style.height = H + "px";

@@ -3,7 +3,7 @@
 Panels.register("b3", function (el, ctx) {
   const { C, data, Core, state } = ctx, pct = Viz.pct;
   el.innerHTML = `
-    <div class="label">04 · IS IT BETTER?</div>
+    <div class="label">IS IT BETTER?</div>
     <h2>Same coverage, who is wrong less often?</h2>
     <div class="chartwrap"><canvas id="b3-chart"></canvas></div>
     <div class="tablewrap"><table class="tbl" id="b3-table"></table></div>

@@ -5,7 +5,7 @@
 Panels.register("b6d", function (el, ctx) {
   const { C, data, Core } = ctx, pct = Viz.pct;
   el.innerHTML = `
-    <div class="label">06b · CRITIC: DIVYA</div>
+    <div class="label">CRITIC: DIVYA</div>
     <h3>Is it the head or the features? One model per coverage? Can you trust the scores?</h3>
     <div class="q" id="c4"></div><div class="q" id="c5"></div><div class="q" id="c7"></div>`;
 

@@ -3,7 +3,7 @@
 Panels.register("b4", function (el, ctx) {
   const { C, data, state } = ctx, pct = Viz.pct, nC = ctx.classes.length;
   el.innerHTML = `
-    <div class="label">05 · WHAT MESSES IT UP</div>
+    <div class="label">WHAT MESSES IT UP</div>
     <h2>Where does it fail?</h2>
     <div class="fx"><div id="b4-classes"></div><div id="b4-pairs"></div></div>`;
 

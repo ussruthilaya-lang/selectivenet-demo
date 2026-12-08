@@ -2,7 +2,7 @@
 Panels.register("b6s", function (el, ctx) {
   const { data } = ctx;
   el.innerHTML = `
-    <div class="label">06c · CRITIC: SRUTHILAYA</div>
+    <div class="label">CRITIC: SRUTHILAYA</div>
     <h3>Is the gain real? Does it survive bad images? Is our reproduction faithful?</h3>
     <div class="q" id="c3"></div><div class="q" id="c8"></div><div class="q" id="c9"></div>`;
 
@@ -38,7 +38,7 @@ Panels.register("b6s", function (el, ctx) {
   c8.innerHTML = `<div class="qh"><b>C8</b> “Does it still work when images get worse?”</div><div class="qb" id="c8b"></div>`;
   const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); });
   get("data/shift.json").catch(() => get("data-mock/shift.json")).then(S => {
-    c8.querySelector("#c8b").innerHTML = `<p class="ev">Thresholds fixed on clean images; results at the worst severity of each corruption (panel 07):</p>
+    c8.querySelector("#c8b").innerHTML = `<p class="ev">Thresholds fixed on clean images; results at the worst severity of each corruption (Extension tab):</p>
       <table class="tbl"><tr><th></th><th>answered: SelectiveNet</th><th>answered: confidence</th><th>wrong among answered: SelectiveNet</th><th>wrong among answered: confidence</th></tr>` +
       S.kinds.map(k => { const c = S.curves[k], n = c.levels.length - 1;
         return `<tr><td>${k}</td><td>${Viz.pct(c.cov_SN[n])}</td><td>${Viz.pct(c.cov_SR[n])}</td><td>${Viz.riskOf(c.risk_SN[n], c.cov_SN[n])}</td><td>${Viz.riskOf(c.risk_SR[n], c.cov_SR[n])}</td></tr>`; }).join("") + `</table>` + Viz.shiftVerdict(S);

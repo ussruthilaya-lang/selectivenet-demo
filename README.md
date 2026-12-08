@@ -27,18 +27,14 @@ If it does, is it because the abstain head is a better selector, or only because
 ## What we show
 
 An interactive web page ([`docs/`](docs/)) that lets you **look inside the model**, with a critical assessment of the paper built into the page itself.
-It reads top to bottom like a conference talk:
+It has four tabs that follow our abstract:
 
-| # | Panel | What you do / see |
-|---|---|---|
-| 0 | **Context** | An interactive timeline of the idea, and the main question in plain words. |
-| 1 | **The decision** | Move a coverage slider and watch thousands of CIFAR-10 images light up (answered) or dim (refused), with live coverage and risk for both methods. |
-| 2 | **Inside the model** | Hover any image in the grid (click to pin) and an inspector beside it shows what each method computed: class probabilities, selection score, confidence, and the decision. |
-| 3 | **How it learns** | Watch the selection head learn, live: change the target coverage and the penalty weight and see each image drift toward "answer" or "refuse". |
-| 4 | **Is it better?** | Risk–coverage curves and a comparison at matched coverage with confidence intervals. |
-| 5 | **What messes it up** | Which classes get refused, where mistakes slip through, which class pairs get confused. |
-| 6 | **Challenging the paper** | The questions a skeptic would ask ("why not just train longer?", "why not just threshold confidence?", "is the gain noise?", "is refusing worth its cost?"). Each one: the skeptic's argument, our evidence, an honest verdict, including where the paper does *not* hold up. |
-| 7 | **Extension (optional)** | Blur, noise and occlusion, and how the accept/refuse decision reacts. |
+| Tab | What it shows |
+|---|---|
+| **1 The idea** | The abstract as four visual steps: the problem, two ways to refuse, our question, what we did, and the one-line finding (computed from the data). |
+| **2 Model internals** | One body with three heads (f predict, g select, h helper), the loss in plain words, and a live demo of how the selection head learns. |
+| **3 Results & demo** | A coverage slider over thousands of CIFAR-10 images with an inspector (hover or click an image), the paper's Table 2 next to our measured numbers, risk-coverage curves, per-class failures, and the paper's claims tested. |
+| **4 Extension** | Blur, noise and occlusion on our trained models: how confidence, the selection score and the accept/refuse decision change. |
 
 Training stays in notebooks/Colab; the page only loads the saved results, so it needs no GPU and no server.
 
@@ -80,7 +76,7 @@ Until real results exist, `python -m selectivenet.export_web --mock --mock-resul
 ## Repo layout
 | Path | What | Owner |
 |---|---|---|
-| `docs/` | The web demo (static page: `index.html`, `core.js`, `app.js`, one script per panel in `docs/panels/`) | one owner per panel file (see PLAN.md) |
+| `docs/` | The web demo (static page with tabs: `index.html`, `tabs.js`, `core.js`, `app.js`, one script per panel in `docs/panels/`) | one owner per panel file (see PLAN.md) |
 | `demo.ipynb` | Colab fallback demo | Sruthilaya |
 | `explainer.ipynb` | Teaching workbook with derivations (Divya's original) | Divya |
 | `selectivenet/data.py, models.py, losses.py, train.py, outputs.py, export_web.py` | Pipeline and web export | Sruthilaya |
@@ -89,7 +85,7 @@ Until real results exist, `python -m selectivenet.export_web --mock --mock-resul
 | `selectivenet/corruptions.py, shift.py` | Corruption extension: noise, blur, occlusion; thresholds fixed on clean data (`python -m selectivenet.shift`) | Sruthilaya |
 | `notebooks/train_colab.ipynb` | Train one model on Colab and download the result files | |
 | `notebooks/train_all_colab.ipynb`, `tools/extract_handoff.py` | Train all models in one run; extractor unpacks results when run through the VS Code Colab kernel | Sruthilaya |
-| `docs/panels/b8_game.js` | Driving game "You are the car"; add `?kiosk` to the URL for desk mode (big text, idle animation, resets after 60 s) | Sruthilaya |
+| `parked/` | Driving game ("You are the car") and its CSS, removed from the page for now; not served | Sruthilaya |
 | `poster/` | Poster draft (`poster.html` to `poster.pdf`) | |
 | `results/` | Small `.npz`/`.json` outputs per trained model | |
 | `checkpoints/` | Model weights, about 15 MB each | |

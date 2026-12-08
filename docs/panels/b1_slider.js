@@ -10,7 +10,7 @@ Panels.register("b1", function (el, ctx) {
   const view = { ...VIEW0 };
 
   el.innerHTML = `
-    <div class="label">01 · THE DECISION</div>
+    <div class="label">THE DECISION</div>
     <h2>Who gets answered?</h2>
     <div class="split">
       <div class="main">

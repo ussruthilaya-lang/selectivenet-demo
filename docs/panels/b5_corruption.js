@@ -5,7 +5,7 @@
  *   strips:[{id, y, kinds:{kind:{sr, g, acc_sr, acc_sn, pred_sr, pred_sn, row}}}], sheet: path of shift.png (row=`row`, col=level), tile}. */
 Panels.register("b5", function (el, ctx) {
   const { C, classes } = ctx, pct = Viz.pct;
-  el.innerHTML = `<div class="label">07 · EXTENSION: WHEN THE IMAGE GETS WORSE</div><h2>Does it step back when images degrade?</h2><div id="b5-body"><p class="fine">Loading…</p></div>`;
+  el.innerHTML = `<div class="label">EXTENSION: WHEN THE IMAGE GETS WORSE</div><h2>Does it step back when images degrade?</h2><div id="b5-body"><p class="fine">Loading…</p></div>`;
   const body = el.querySelector("#b5-body");
   const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); });
   get("data/shift.json").catch(() => get("data-mock/shift.json")).then(run, () => {
@@ -22,6 +22,7 @@ Panels.register("b5", function (el, ctx) {
       <div class="cards" id="b5c"></div>
       <div class="chartwrap"><canvas id="b5cov"></canvas></div><div class="chartwrap"><canvas id="b5risk"></canvas></div>
       <canvas id="b5s" class="strip"></canvas>
+      <p class="note">Under each image: <span style="color:var(--sr)">confidence</span> and <span style="color:var(--sn)">SelectiveNet’s selection score g</span>, with ✓ if that method answers and ✗ if it refuses. Thresholds were fixed on clean images.</p>
       <div id="b5v"></div>`;
     const $ = s => body.querySelector(s);
     const rule = () => Viz.shiftVerdict(S);
@@ -42,8 +43,8 @@ Panels.register("b5", function (el, ctx) {
         const x = j * (T * sc + 8); if (sheet.complete) g.drawImage(sheet, j * T, strip.row * T, T, T, x, 0, T * sc, T * sc);
         g.strokeStyle = j === i ? "#fff" : "#303030"; g.lineWidth = 2; g.strokeRect(x, 0, T * sc, T * sc);
         g.fillStyle = "#9c9c9c"; g.fillText(lv, x, T * sc + 14);
-        g.fillStyle = strip.acc_sr[j] ? C.sr : "#666"; g.fillText((strip.acc_sr[j] ? "answers " : "refuses ") + strip.sr[j].toFixed(2), x, T * sc + 30);
-        g.fillStyle = strip.acc_sn[j] ? C.sn : "#666"; g.fillText((strip.acc_sn[j] ? "answers " : "refuses ") + strip.g[j].toFixed(1), x, T * sc + 46);
+        g.fillStyle = strip.acc_sr[j] ? C.sr : "#666"; g.fillText((strip.acc_sr[j] ? "✓ " : "✗ ") + "conf " + strip.sr[j].toFixed(2), x, T * sc + 30);
+        g.fillStyle = strip.acc_sn[j] ? C.sn : "#666"; g.fillText((strip.acc_sn[j] ? "✓ " : "✗ ") + "g " + strip.g[j].toFixed(1), x, T * sc + 46);
       });
       $("#b5v").innerHTML = rule();
     }
