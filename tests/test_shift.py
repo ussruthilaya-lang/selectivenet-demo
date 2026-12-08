@@ -28,6 +28,14 @@ def test_shift_experiment_roundtrip(tmp_path):
     rows, st = shift.evaluate_shift(predict, raw, labels, tau_sr=0.0, tau_sn=-1e9, n_strips=3, severities=sev, bs=30)
     assert len(rows) == 6 and all(r["cov_SR"] == 1 and r["cov_SN"] == 1 for r in rows)            # tau at -inf accepts all
     assert st["img"].shape[:3] == (len(st["ids"]), 3, 2)
+    # strip images are exactly what the models were scored on (same random occlusion box / noise)
+    from selectivenet.corruptions import corrupted_batches, normalise
+    for ki, kind in enumerate(sev):
+        for li, level in enumerate(sev[kind]):
+            ref = np.concatenate([x.numpy() for x, _ in corrupted_batches(raw, labels, kind, level, bs=30)])[st["ids"]]
+            from selectivenet.config import MEAN, STD
+            px = (ref * np.array(STD).reshape(1, 3, 1, 1) + np.array(MEAN).reshape(1, 3, 1, 1)).transpose(0, 2, 3, 1)
+            assert np.abs(st["img"][:, ki, li].astype(float) - np.clip(px, 0, 1) * 255).max() <= 1.01
     shift.export_web(rows, st, 0.9, tmp_path)
     assert (tmp_path / "shift.json").exists() and (tmp_path / "shift.png").exists()
     assert shift.plot_shift(__import__("pandas").DataFrame(rows)) is not None

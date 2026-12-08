@@ -31,36 +31,45 @@ def evaluate_shift(predict, raw_test, labels, tau_sr, tau_sn, n_strips=N_STRIPS,
     predict(batches) -> (base_out, sn_out): dicts with y, pred, err, sr (+ g_logit for sn_out), as outputs.collect_outputs gives.
     Returns (rows, strips) where rows = list of dict for shift.csv and strips = dict of arrays (see module docstring).
     """
+    import torch
+    from .config import MEAN, STD
     from .corruptions import corrupted_batches
-    rows, per = [], {}
+    rows, per, imgs = [], {}, {}
     kinds = list(severities)
+    m, sd = torch.tensor(MEAN).view(1, 3, 1, 1), torch.tensor(STD).view(1, 3, 1, 1)
+    ids = None
+
+    def evaluate(kind, li, level):
+        nonlocal ids
+        batches = corrupted_batches(raw_test, labels, kind, level, bs=bs, seed=seed)
+        b, s = predict(batches)
+        c_sr, r_sr, a_sr = metrics.selective_metrics(b["sr"], b["err"], tau_sr)
+        c_sn, r_sn, a_sn = metrics.selective_metrics(s["g_logit"], s["err"], tau_sn)
+        rows.append({"kind": kind, "level": level, "err_no_reject": float(b["err"].mean()),
+                     "cov_SR": c_sr, "risk_SR": r_sr, "cov_SN": c_sn, "risk_SN": r_sn})
+        per[(kind, li)] = (b, s)
+        if ids is None:     # strips: images the clean models answer (and get right), so we watch the decision change as the image degrades
+            ok = np.flatnonzero((b["sr"] >= tau_sr) & (s["g_logit"] >= tau_sn) & (b["err"] == 0))
+            ids = np.sort(np.random.RandomState(seed).choice(ok, min(n_strips, len(ok)), replace=False))
+        # the strip images are read back from the very batches that were scored (denormalised), so what is shown is what the models saw
+        x = torch.stack([batches[i // bs][0][i % bs] for i in ids])
+        imgs[(kind, li)] = ((x * sd + m).permute(0, 2, 3, 1).clamp(0, 1).numpy() * 255).round().astype(np.uint8)
+
+    evaluate(kinds[0], 0, severities[kinds[0]][0])
     for kind in kinds:
         for li, level in enumerate(severities[kind]):
-            b, s = predict(corrupted_batches(raw_test, labels, kind, level, bs=bs, seed=seed))
-            c_sr, r_sr, a_sr = metrics.selective_metrics(b["sr"], b["err"], tau_sr)
-            c_sn, r_sn, a_sn = metrics.selective_metrics(s["g_logit"], s["err"], tau_sn)
-            rows.append({"kind": kind, "level": level, "err_no_reject": float(b["err"].mean()),
-                         "cov_SR": c_sr, "risk_SR": r_sr, "cov_SN": c_sn, "risk_SN": r_sn})
-            per[(kind, li)] = (b, s)
-    # strips: images the clean models answer, so we watch the decision change as the image degrades
-    b0, s0 = per[(kinds[0], 0)]
-    ok = np.flatnonzero((b0["sr"] >= tau_sr) & (s0["g_logit"] >= tau_sn) & (b0["err"] == 0))
-    ids = np.sort(np.random.RandomState(seed).choice(ok, min(n_strips, len(ok)), replace=False))
+            if (kind, li) not in per:
+                evaluate(kind, li, level)
     nl = max(len(v) for v in severities.values())
     shape = (len(ids), len(kinds), nl)
     st = {"ids": ids, "kinds": kinds, "levels": [list(severities[k]) for k in kinds], "y": np.asarray(labels)[ids],
           "img": np.zeros(shape + (32, 32, 3), np.uint8), "sr": np.zeros(shape), "g": np.zeros(shape),
           "acc_sr": np.zeros(shape, bool), "acc_sn": np.zeros(shape, bool),
           "pred_sr": np.zeros(shape, int), "pred_sn": np.zeros(shape, int)}
-    import torch
-    from .config import MEAN, STD
-    from .corruptions import corrupt
     for ki, kind in enumerate(kinds):
         for li, level in enumerate(severities[kind]):
             b, s = per[(kind, li)]
-            x = torch.as_tensor(raw_test[ids]).permute(0, 3, 1, 2).float() / 255
-            xc = corrupt(x, kind, level, torch.Generator().manual_seed(seed + 1))
-            st["img"][:, ki, li] = (xc.permute(0, 2, 3, 1).numpy() * 255).round().astype(np.uint8)
+            st["img"][:, ki, li] = imgs[(kind, li)]
             st["sr"][:, ki, li], st["g"][:, ki, li] = b["sr"][ids], s["g_logit"][ids]
             st["acc_sr"][:, ki, li], st["acc_sn"][:, ki, li] = b["sr"][ids] >= tau_sr, s["g_logit"][ids] >= tau_sn
             st["pred_sr"][:, ki, li], st["pred_sn"][:, ki, li] = b["pred"][ids], s["pred"][ids]

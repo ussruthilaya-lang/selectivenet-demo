@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Poster: When should a vision model say “I don’t know”?</title>
+<!-- DRAFT poster, 36 x 24 in landscape. Every [bracketed] item is a placeholder to fill AFTER training; nothing here is a measured result.
+     Build the PDF:  chrome --headless=new --print-to-pdf=poster.pdf --no-pdf-header-footer poster.html   -->
+<style>
+@page { size: 36in 24in; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { width: 36in; height: 24in; background: #f6f4ef; color: #1c1c1e; font: 34px/1.4 "Segoe UI", Helvetica, Arial, sans-serif; display: grid; grid-template-rows: auto 1fr auto; }
+:root { --sr: #1f6fd1; --sn: #d9541a; --ink2: #55555c; --card: #fff; --line: #d9d5cb; --ok: #1b8a3a; --bad: #c62f30; --maybe: #b98600; }
+header { background: #121212; color: #fff; padding: 46px 70px 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+.kick { font: 600 26px ui-monospace, Consolas, monospace; letter-spacing: .2em; color: #ff9a62; text-transform: uppercase; }
+h1 { font-size: 104px; line-height: 1.04; margin: 12px 0 14px; letter-spacing: -.01em; } h1 em { color: #ff8a4c; font-style: normal; }
+header p { margin: 0; font-size: 36px; color: #cfcfcf; }
+.who { text-align: right; font-size: 32px; line-height: 1.45; color: #e6e6e6; } .who b { color: #fff; }
+main { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 36px; padding: 40px 70px; min-height: 0; }
+.col { display: flex; flex-direction: column; gap: 36px; min-height: 0; }
+.box { background: var(--card); border: 2px solid var(--line); border-radius: 22px; padding: 30px 36px; }
+.box.hero { background: #fff3ea; border-color: #f2c4a6; }
+h2 { font: 700 26px ui-monospace, Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--sn); margin: 0 0 14px; }
+h3 { font-size: 46px; line-height: 1.12; margin: 0 0 14px; }
+p { margin: 10px 0; } .small { font-size: 25px; color: var(--ink2); }
+.q { font-size: 58px; line-height: 1.18; font-weight: 700; margin: 6px 0 18px; } .q u { text-decoration-color: var(--sr); text-decoration-thickness: 6px; text-underline-offset: 8px; }
+.pill { display: inline-block; padding: 2px 14px; border-radius: 999px; font-weight: 700; } .pill.sr { background: #dbe9fb; color: var(--sr); } .pill.sn { background: #fbe0d3; color: var(--sn); }
+.defs { display: grid; grid-template-columns: auto 1fr; gap: 8px 22px; font-size: 29px; } .defs b { color: var(--sn); }
+.flow { display: flex; align-items: center; gap: 12px; margin: 18px 0; font-size: 28px; }
+.flow .n { padding: 14px 20px; border-radius: 14px; background: #ececf1; font-weight: 700; text-align: center; } .flow .n.f { background: #fbe0d3; } .flow .n.g { background: #d9541a; color: #fff; } .flow .n.h { background: #dbe9fb; }
+.flow .heads { display: grid; gap: 8px; } .flow i { font-style: normal; font-size: 40px; color: var(--ink2); }
+.eq { font: 30px/1.5 "Cambria Math", "Times New Roman", serif; background: #f1efe9; border-radius: 12px; padding: 14px 20px; margin: 14px 0; text-align: center; }
+.shot { height: 520px; border: 3px dashed #bdb8aa; border-radius: 18px; display: grid; place-items: center; color: #8a8576; font-size: 28px; text-align: center; background: repeating-linear-gradient(45deg, #faf8f3, #faf8f3 18px, #f3f0e8 18px, #f3f0e8 36px); padding: 20px; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; } .shots .shot { height: 430px; }
+.qr { width: 250px; height: 250px; flex: none; border: 3px dashed #bdb8aa; display: grid; place-items: center; text-align: center; font-size: 24px; color: #8a8576; border-radius: 14px; }
+.demo { display: flex; gap: 30px; align-items: center; } .demo ul { margin: 6px 0; padding-left: 34px; font-size: 29px; } .demo li { margin: 5px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 28px; } th, td { padding: 9px 12px; text-align: right; border-bottom: 2px solid #ece8de; } th:first-child, td:first-child { text-align: left; } th { color: var(--ink2); font-weight: 600; }
+.ph { color: #9a7a2e; background: #fff7dc; border-radius: 8px; padding: 0 8px; font-weight: 600; }
+.crit { display: grid; grid-template-columns: 70px 1fr auto; gap: 8px 16px; align-items: center; font-size: 27px; } .crit b { color: var(--sn); font: 700 25px ui-monospace, Consolas, monospace; }
+.v { font: 700 22px ui-monospace, Consolas, monospace; letter-spacing: .06em; border-radius: 8px; padding: 4px 12px; background: #fff7dc; color: var(--maybe); white-space: nowrap; }
+.diffs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; } .diffs div { background: #f1efe9; border-radius: 14px; padding: 14px 16px; font-size: 25px; } .diffs b { display: block; font-size: 32px; } .diffs small { color: var(--ink2); font-size: 22px; }
+ol.refs { margin: 6px 0; padding-left: 36px; font-size: 24px; color: var(--ink2); } ol.refs li { margin: 4px 0; }
+footer { background: #121212; color: #bdbdbd; padding: 22px 70px; font-size: 26px; display: flex; justify-content: space-between; }
+.draft { position: fixed; top: 22px; right: 28px; background: #ffd24a; color: #222; font: 700 28px ui-monospace, Consolas, monospace; padding: 8px 20px; border-radius: 10px; letter-spacing: .1em; }
+@media print { .draft { display: none; } }
+</style></head>
+<body>
+<div class="draft">DRAFT · fill [brackets] after training</div>
+<header>
+  <div>
+    <div class="kick">CS7150 Deep Learning · Team 11 · Selective prediction</div>
+    <h1>When should a vision model say <em>“I don’t know”</em>?</h1>
+    <p>Visualizing selective prediction with SelectiveNet &nbsp;·&nbsp; Geifman &amp; El-Yaniv, ICML 2019</p>
+  </div>
+  <div class="who"><b>Sruthilaya</b> · demo &amp; critique<br><b>Reina</b> · context &amp; critique<br><b>Divya</b> · inside the paper &amp; critique<br><span class="small" style="color:#9a9a9a">Northeastern University</span></div>
+</header>
+
+<main>
+<!-- ============ column 1 ============ -->
+<div class="col">
+  <section class="box hero">
+    <h2>The question</h2>
+    <div class="q">Does <span class="pill sn">learning</span> when to abstain beat <span class="pill sr">thresholding confidence</span> &mdash; <u>at the same coverage</u>?</div>
+    <p>An autonomous car that knows it doesn’t know can hand control to the driver <i>before</i> it errs. The authors’ own motivating example (Geifman &amp; El-Yaniv, NeurIPS 2017).</p>
+  </section>
+
+  <section class="box">
+    <h2>Three words to know</h2>
+    <div class="defs">
+      <b>coverage</b><span>share of images the model answers on its own</span>
+      <b>selective risk</b><span>error rate <i>on those answered images only</i></span>
+      <b>risk–coverage curve</b><span>risk as we let the model answer more and more</span>
+    </div>
+    <p class="small">Answering fewer images should make the answered ones more accurate. The paper asks how much, and whether a model trained for it does better.</p>
+  </section>
+
+  <section class="box">
+    <h2>The paper’s idea</h2>
+    <div class="flow"><div class="n">image</div><i>→</i><div class="n">shared body</div><i>→</i>
+      <div class="heads"><div class="n f">f · which class?</div><div class="n g">g · answer or refuse?</div><div class="n h">h · auxiliary</div></div></div>
+    <div class="eq">L = α · [ r̂(f,g) + λ · max(0, c − φ̂)² ] + (1 − α) · L<sub>h</sub></div>
+    <p><b>g</b> learns which images to answer. The penalty forces it to cover about <b>c</b> of them. <b>h</b> keeps the shared body honest. (λ = 32, α = 0.5.)</p>
+    <p><span class="pill sr">Baseline</span> softmax response: answer when the top class probability is above a cutoff.</p>
+    <p class="small">Fair test: both use a cutoff calibrated on 5,000 held-out images to the <b>same</b> coverage.</p>
+  </section>
+</div>
+
+<!-- ============ column 2 ============ -->
+<div class="col">
+  <section class="box">
+    <h2>Our interactive demo</h2>
+    <div class="demo">
+      <ul>
+        <li><b>Grid</b> — slide coverage, watch images flip between answered and refused</li>
+        <li><b>Inside</b> — hover any image to see f, g and the cutoff</li>
+        <li><b>How it learns</b> — a live tug-of-war on the loss</li>
+        <li><b>Critique</b> — nine skeptic questions, verdicts computed from data</li>
+        <li><b>You are the car</b> — trust the model or hand over</li>
+      </ul>
+      <div class="qr">[QR code<br>to live demo]</div>
+    </div>
+    <div class="shots">
+      <div class="shot">[screenshot: 3D grid + inspector]</div>
+      <div class="shot">[screenshot: “You are the car”]</div>
+    </div>
+  </section>
+
+  <section class="box">
+    <h2>Is it better? (same coverage, test set)</h2>
+    <div class="shot" style="height:520px">[risk–coverage curves: confidence vs SelectiveNet c = 0.7 / 0.8 / 0.9<br>export from the demo’s panel 04]</div>
+    <table>
+      <tr><th>coverage</th><th>confidence</th><th>SelectiveNet</th><th>gain (95% CI)</th></tr>
+      <tr><td>70%</td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[+x.xx pts, (a, b)]</span></td></tr>
+      <tr><td>80%</td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[+x.xx pts, (a, b)]</span></td></tr>
+      <tr><td>90%</td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[x.xx%]</span></td><td><span class="ph">[+x.xx pts, (a, b)]</span></td></tr>
+    </table>
+    <p class="small">Risk = error rate on answered images. 95% bootstrap intervals over test images; one training run each. <span class="ph">[one-line takeaway after results]</span></p>
+  </section>
+</div>
+
+<!-- ============ column 3 ============ -->
+<div class="col">
+  <section class="box">
+    <h2>Does the claim hold up?</h2>
+    <div class="crit">
+      <b>C1</b><span>“More training fixes errors.”</span><span class="v">[PENDING]</span>
+      <b>C2</b><span>“Low confidence is already a no.”</span><span class="v">[PENDING]</span>
+      <b>C3</b><span>“Is the gain real or noise?”</span><span class="v">[PENDING]</span>
+      <b>C4</b><span>“Head, or just better features?”</span><span class="v">[PENDING]</span>
+      <b>C5</b><span>“One model per coverage?”</span><span class="v">[PENDING]</span>
+      <b>C6</b><span>“Refusing isn’t free.”</span><span class="v">[PENDING]</span>
+      <b>C7</b><span>“Can you trust the scores?”</span><span class="v">[PENDING]</span>
+      <b>C8</b><span>“Still works on bad images?”</span><span class="v">[PENDING]</span>
+      <b>C9</b><span>“Is this a faithful reproduction?”</span><span class="v">[PENDING]</span>
+    </div>
+    <p class="small">Each verdict is computed by rule from the saved results in the demo (holds / doesn’t hold / can’t tell), never typed in by hand.</p>
+  </section>
+
+  <section class="box">
+    <h2>What messes it up</h2>
+    <p><span class="ph">[2–3 findings from panel 05: classes it refuses most, mix-ups that slip through, e.g. cat↔dog]</span></p>
+    <p><span class="ph">[1 finding from the corruption extension: does it step back when images get blurry or noisy?]</span></p>
+  </section>
+
+  <section class="box">
+    <h2>Our reproduction vs the paper</h2>
+    <div class="diffs">
+      <div><b>40</b>epochs<br><small>paper: 300</small></div>
+      <div><b>small</b>VGG-style<br><small>paper: VGG-16</small></div>
+      <div><b>1</b>seed each<br><small>paper: repeated</small></div>
+      <div><b>1</b>dataset<br><small>CIFAR-10</small></div>
+    </div>
+    <p class="small">So absolute error rates are higher than the paper’s, and the size of the gap may differ.</p>
+  </section>
+
+  <section class="box">
+    <h2>References</h2>
+    <ol class="refs">
+      <li>Geifman &amp; El-Yaniv. SelectiveNet: A Deep Neural Network with an Integrated Reject Option. ICML 2019.</li>
+      <li>Geifman &amp; El-Yaniv. Selective Classification for Deep Neural Networks. NeurIPS 2017.</li>
+      <li>El-Yaniv &amp; Wiener. On the Foundations of Noise-free Selective Classification. JMLR 2010.</li>
+      <li>Feng et al. Towards Better Selective Classification. 2023 (arXiv 2206.09034).</li>
+    </ol>
+  </section>
+</div>
+</main>
+
+<footer><span>Live demo: <b>[URL]</b> &nbsp;·&nbsp; Code: <b>github.com/ussruthilaya-lang/selectivenet-demo</b></span><span>CS7150 · Team 11</span></footer>
+</body></html>
