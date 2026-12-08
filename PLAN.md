@@ -46,7 +46,7 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 | Train **baseline** (confidence rejection) | Sruthilaya | ⬜ | `notebooks/train_colab.ipynb` |
 | Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
 | Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
-| Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
+| Train SelectiveNet **c = 0.9** | Divya | 🟡 | retraining on Colab (first run trained c=0.8 by mistake) |
 | A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | 🟡 test written (`tests/test_evaluate_plots.py`); rerun on real data | the rubric demands the demo be accurate |
 | A8. Link check, what the TA will do: open the live link in a private/incognito window, then on a second device or a teammate's laptop (no installs, no sign-in); every panel loads, no MOCK banner, sliders respond, works on phone width | Sruthilaya | ⬜ | do after every deploy |
 | A9. Cross-read: each person opens the page cold and, for the two panels they did NOT build, checks each says what to notice in plain words and the numbers look sane; fix or report in the PR | all | ⬜ | replaces an outside tester |
@@ -69,9 +69,9 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 *Goal: the technical explanation is something you can touch, not just read.*
 | What | Status | Notes |
 |---|---|---|
-| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | 🟡 | seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
-| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | 🟡 drafted by Sruthilaya; Divya to review/edit | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
-| Python: `calibration_table`, `trained_vs_calibrated_matrix` | 🟡 drafted by Sruthilaya; Divya to review/edit | evidence for C4, C5 |
+| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | ✅ 2026-12-08 | extended by Divya: per-image loss vs cutoff ℓ*. Seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
+| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | ✅ 2026-12-08 reviewed by Divya | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
+| Python: `calibration_table`, `trained_vs_calibrated_matrix` | ✅ 2026-12-08 reviewed by Divya (baseline optional, SR row added) | evidence for C4, C5 |
 
 ## P3 · Is it better?: Reina
 | What | Status | Notes |
@@ -88,9 +88,9 @@ Each person builds their own block in their own file, so we cannot collide; the 
 | C1 | "More training / a bigger model fixes errors. Why must a model say no at all?" | Remaining error and its images (ambiguous, mislabelled); cost of a wrong answer | Reina · `b6_reina.js` | 🟡 drafted by Sruthilaya; Reina to review/edit |
 | C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head (P3) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
 | C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of wrong answer vs hand-off → best coverage (live slider) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
-| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | 🟡 drafted by Sruthilaya; Divya to review/edit |
-| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
-| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
+| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | 🟡 reviewed 2026-12-08; verdict after real data |
+| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | 🟡 reviewed 2026-12-08 (verdict now vs baseline); verdict after real data |
+| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | 🟡 reviewed 2026-12-08 (added probability check); verdict after real data |
 | C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | 🟡 drafted on mock data |
 | C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | ⬜ |
 | C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | 🟡 drafted on mock data |
