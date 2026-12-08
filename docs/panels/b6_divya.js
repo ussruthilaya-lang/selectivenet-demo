@@ -1,5 +1,5 @@
 /* B6D: Critic block, Divya: is it the head or the features? one model per coverage? can you trust the scores?   OWNER: Divya.
- * First draft by Sruthilaya; reviewed/edited by Divya 2026-12-08 (C5 verdict now includes the baseline, C7 adds the
+ * First draft by Sruthilaya; reviewed/edited by Divya (C5 verdict now includes the baseline, C7 adds the
  * "ranking, not probability" check, coverage-bound wording softened).
  * Evidence is computed live from the saved results; verdicts are rule-based (see each rule in the code). */
 Panels.register("b6d", function (el, ctx) {

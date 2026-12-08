@@ -1,6 +1,6 @@
 """
 Evaluation tables.   OWNERS: Reina (comparison_table), Divya (calibration_table, trained_vs_calibrated_matrix)
-STATUS: first draft by Sruthilaya on the owners' behalf; Divya's two functions reviewed/edited 2026-12-08.
+STATUS: first draft by Sruthilaya on the owners' behalf; Divya's two functions reviewed/edited.
 Mirrors the web page (docs/core.js).
 
 Input is always the dict from `selectivenet.outputs.load_all()`:

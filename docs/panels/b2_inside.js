@@ -1,7 +1,7 @@
 /* B2: inside the model: the inspector that sits beside the grid.  OWNER: Divya (Paper internals). First version seeded by Sruthilaya; Divya extends it.
  * Hover any image in the grid to preview it; click to pin it. No scrolling, no page changes.
  * The element #b2 is created by b1_slider.js (it is the right-hand column of the first panel).
- * Extension (Divya, 2026-12-08): the loss line. For the current model, this image's loss l = -log f(true class) is compared with the
+ * Extension (Divya): the loss line. For the current model, this image's loss l = -log f(true class) is compared with the
  * effective cutoff l* = r_hat + 2*lambda*phi_hat*max(0, c - phi_hat) from the SelectiveNet objective (Core.tugState, same maths as P7).
  * Below l* the gradient pushes g up (answer), above it pushes g down (refuse). Computed over the display sample. */
 Panels.register("b2", function (el, ctx) {

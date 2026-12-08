@@ -1,4 +1,4 @@
-/* B7: how it learns.  The "tug of war" from explainer.ipynb, live.  OWNER: Divya (Paper internals). First draft by Sruthilaya; reviewed/edited by Divya 2026-12-08 (y-axis 0-100%, full reset, what-to-notice line).
+/* B7: how it learns.  The "tug of war" from explainer.ipynb, live.  OWNER: Divya (Paper internals). First draft by Sruthilaya; reviewed/edited by Divya (y-axis 0-100%, full reset, what-to-notice line).
  * 20 toy images with FIXED losses. Each has a free selection value g = sigmoid(z). Gradient descent on  r_hat + lambda * max(0, c - coverage)^2.
  * The maths (Core.tugState / Core.tugStep) is the derivation in explainer.ipynb Step 3-4, verified against autograd-style finite differences. */
 Panels.register("b7", function (el, ctx) {
