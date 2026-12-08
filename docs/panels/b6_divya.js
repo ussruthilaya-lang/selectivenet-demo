@@ -73,14 +73,15 @@ Panels.register("b6d", function (el, ctx) {
         while (b < bins.length - 1 && v >= edges[b + 1]) b++;
         bins[b].n++; bins[b].s += v; bins[b].ok += 1 - err[i];
       }
-      const N = score.length, gap = bins.reduce((a, x) => a + (x.n ? (x.n / N) * Math.abs(x.ok / x.n - x.s / x.n) : 0), 0);
+      const gap = bins.reduce((a, x) => x.n >= 100 ? Math.max(a, Math.abs(x.ok / x.n - x.s / x.n)) : a, 0);   // worst score range with >=100 images
       return { bins, gap };
     };
     const RG = reliab(Array.from(data.selectivenet[kMax].test_g, sig), ctx.errSN[kMax]);
     const RS = reliab(data.baseline.test_sr, ctx.errSR);
     const gap = Math.max(RG.gap, RS.gap), kind2 = gap <= 0.02 ? "yes" : gap > 0.05 ? "no" : "maybe";
-    const txt2 = kind2 === "yes" ? `Read as probabilities the scores are roughly right (average gap ${(100 * gap).toFixed(1)} points).`
-      : `Don’t read the scores as probabilities: within a score range, the share of correct answers is off by ${(100 * gap).toFixed(1)} points on average. They are only good for ranking images.`;
+    const txt2 = kind2 === "yes" ? `Read as probabilities the scores are roughly right (worst score range off by ${(100 * gap).toFixed(1)} points).`
+      : kind2 === "maybe" ? `Close but not exact: in the worst score range the share of correct answers is off by ${(100 * gap).toFixed(1)} points. Safer to use the scores only for ranking.`
+      : `Don’t read the scores as probabilities: in the worst score range the share of correct answers is off by ${(100 * gap).toFixed(1)} points. They are only good for ranking images.`;
     const cellB = x => x.n ? `<td>${x.n}</td><td>${pct(x.s / x.n)}</td><td>${pct(x.ok / x.n)}</td>` : `<td>0</td><td>–</td><td>–</td>`;
     const lab = i => `${edges[i]}–${Math.min(1, edges[i + 1])}`;
 
