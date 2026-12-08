@@ -65,17 +65,18 @@ def main():
     p.add_argument("--train-subset", type=int, default=None, help="DEBUG ONLY: use N training images")
     p.add_argument("--results-dir", default=str(RESULTS_DIR))
     p.add_argument("--ckpt-dir", default=str(CKPT_DIR))
+    p.add_argument("--seed", type=int, default=SEED, help="training seed; a non-default seed gets a _s<seed> tag so it never overwrites the main run")
     p.add_argument("--force", action="store_true", help="retrain even if a checkpoint exists")
     args = p.parse_args()
 
     if args.model == "selectivenet" and args.coverage is None:
         p.error("--coverage is required for selectivenet")
-    tag = tag_for(args.model, args.coverage)
+    tag = tag_for(args.model, args.coverage) + ("" if args.seed == SEED else f"_s{args.seed}")
 
     device = get_device()
     print(f"[{tag}] device={device} epochs={args.epochs}")
-    torch.manual_seed(SEED)
-    np.random.seed(SEED)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
 
     train_loader, val_loader, test_loader, _ = load_cifar10(
         num_workers=args.num_workers, train_subset=args.train_subset, pin_memory=device.type == "cuda")
@@ -103,7 +104,7 @@ def main():
     val = collect_outputs(model, val_loader, device)
     test = collect_outputs(model, test_loader, device)
     meta = {"tag": tag, "model": args.model, "coverage": args.coverage, "epochs": args.epochs,
-            "seed": SEED, "lambda": LAMBDA, "alpha": ALPHA, "trainer": args.trainer,
+            "seed": args.seed, "lambda": LAMBDA, "alpha": ALPHA, "trainer": args.trainer,
             "device": str(device), "train_minutes": round(minutes, 1),
             "train_subset": args.train_subset, "full_coverage_test_error": float(test["err"].mean())}
     if history is None:   # re-exporting from an existing checkpoint: keep old history if present

@@ -23,10 +23,11 @@ Panels.register("b6s", function (el, ctx) {
     svg += `<text x="${X(-lim * 0.55)}" y="${H - 8}" text-anchor="middle" fill="#9c9c9c" font-size="11">← confidence better</text>
       <text x="${X(lim * 0.55)}" y="${H - 8}" text-anchor="middle" fill="#9c9c9c" font-size="11">SelectiveNet better →</text></svg>`;
     const signs = rows.map(r => Viz.sign(r.ciSR)), n = rows.length, up = signs.filter(s => s > 0).length;
-    const kind = up === n ? "yes" : up === 0 ? "maybe" : "maybe";
-    const txt = up === n ? "At every coverage the 95% interval excludes 0 (test-set noise)."
-      : up === 0 ? "No coverage has an interval that excludes 0: the gain is within noise."
-      : `The interval excludes 0 at ${up} of ${n} coverages.`;
+    const down = signs.filter(s => s < 0).length;
+    const kind = up === n ? "yes" : down === n ? "no" : "maybe";
+    const txt = up === n ? "At every coverage the 95% interval excludes 0 in SelectiveNet’s favour (test-set noise only)."
+      : down === n ? "At every coverage the 95% interval excludes 0 the other way: SelectiveNet’s risk is higher than confidence rejection’s."
+      : `SelectiveNet is clearly better at ${up}, clearly worse at ${down}, and within noise at ${n - up - down} of ${n} coverages.`;
     q.innerHTML = `<div class="qh"><b>C3</b> “Is the improvement real, or noise?”</div>
       <div class="qb"><p class="ev">Risk of confidence rejection minus risk of SelectiveNet, in percentage points, with a 95% bootstrap interval over test images.</p>${svg}
       ${Viz.verdict(kind, txt + " Seed-to-seed variation is not measured: one training run each.", ctx)}</div>`;
@@ -40,7 +41,7 @@ Panels.register("b6s", function (el, ctx) {
     c8.querySelector("#c8b").innerHTML = `<p class="ev">Thresholds fixed on clean images; results at the worst severity of each corruption (panel 07):</p>
       <table class="tbl"><tr><th></th><th>answered: SelectiveNet</th><th>answered: confidence</th><th>wrong among answered: SelectiveNet</th><th>wrong among answered: confidence</th></tr>` +
       S.kinds.map(k => { const c = S.curves[k], n = c.levels.length - 1;
-        return `<tr><td>${k}</td><td>${Viz.pct(c.cov_SN[n])}</td><td>${Viz.pct(c.cov_SR[n])}</td><td>${Viz.pct(c.risk_SN[n])}</td><td>${Viz.pct(c.risk_SR[n])}</td></tr>`; }).join("") + `</table>` + Viz.shiftVerdict(S);
+        return `<tr><td>${k}</td><td>${Viz.pct(c.cov_SN[n])}</td><td>${Viz.pct(c.cov_SR[n])}</td><td>${Viz.riskOf(c.risk_SN[n], c.cov_SN[n])}</td><td>${Viz.riskOf(c.risk_SR[n], c.cov_SR[n])}</td></tr>`; }).join("") + `</table>` + Viz.shiftVerdict(S);
   }, () => { c8.querySelector("#c8b").innerHTML = Viz.verdict("maybe", "Not tested yet: run python -m selectivenet.shift to produce the corruption results.", null); });
 
   // ---- C9: how faithful is the reproduction --------------------------------------------------------------------------------

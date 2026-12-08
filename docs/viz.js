@@ -8,6 +8,8 @@
   "use strict";
   const Viz = {};
   Viz.pct = (x, d = 1) => (100 * x).toFixed(d) + "%";
+  // risk among answered images; meaningless when almost nothing is answered
+  Viz.riskOf = (risk, cov) => cov < 0.01 ? "– (answers almost nothing)" : Viz.pct(risk);
 
   Viz.thumb = function (ctx, k, px) {
     const c = document.createElement("canvas"), S = ctx.data.sprite;

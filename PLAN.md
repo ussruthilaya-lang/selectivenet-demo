@@ -92,7 +92,7 @@ Each person builds their own block in their own file, so we cannot collide; the 
 | C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
 | C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
 | C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | 🟡 drafted on mock data |
-| C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | ⬜ |
+| C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | 🟡 drafted; needs real shift.json |
 | C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | 🟡 drafted on mock data |
 
 A joint closing verdict (what the paper establishes, what it doesn't) is written by all three after the blocks are done: ⬜
@@ -116,7 +116,7 @@ One each, so nobody is blocked or overloaded. The research extension is optional
 | What | Who | Status | Notes |
 |---|---|---|---|
 | **W1. Futuristic polish**: animated transitions, smooth sliders, consistent look across all panels | Sruthilaya | ⬜ | |
-| **P5. Extension: corruptions**: blur, noise, occlusion; watch scores and decisions change (supports C8) | Sruthilaya | ⬜ | `corruptions.py`, `shift.py`, `b5_corruption.js` |
+| **P5. Extension: corruptions**: blur, noise, occlusion; watch scores and decisions change (supports C8) | Sruthilaya | 🟡 built on mock data; rerun on real results | `corruptions.py`, `shift.py`, `b5_corruption.js` |
 | **W3. "More training?" experiment**: save baseline at epochs 10/20/40; do the curves still leave a gap, does confidence get over-sure? | Reina | ⬜ | answers C1 with data; small change to `train.py` |
 | **W4. Map of the model's internal features** (2-D) coloured by accepted/refused | Divya | ⬜ | needs `rep` saved |
 | W5. Extra seeds for error bars | any | ⬜ | each run ~15 min; upgrades C3 |

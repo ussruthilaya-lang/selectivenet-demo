@@ -1,0 +1,14 @@
+{
+  "tag": "selectivenet_c0.7",
+  "model": "selectivenet",
+  "coverage": 0.7,
+  "epochs": 40,
+  "seed": 42,
+  "lambda": 32.0,
+  "alpha": 0.5,
+  "trainer": "Sruthilaya",
+  "device": "cuda",
+  "train_minutes": 12.4,
+  "train_subset": null,
+  "full_coverage_test_error": 0.0803
+}

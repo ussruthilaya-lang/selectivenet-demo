@@ -29,8 +29,8 @@ Panels.register("b5", function (el, ctx) {
       const c = S.curves[kind], i = lvl, L = c.levels, strip = S.strips[sid].kinds[kind];
       $("#b5lo").textContent = L[i]; $("#b5l").max = L.length - 1;
       body.querySelectorAll("#b5k button").forEach(b => b.classList.toggle("on", b.dataset.k === kind));
-      $("#b5c").innerHTML = [["Confidence · answers", pct(c.cov_SR[i]), C.sr], ["Confidence · wrong among answered", pct(c.risk_SR[i]), C.sr],
-        ["SelectiveNet · answers", pct(c.cov_SN[i]), C.sn], ["SelectiveNet · wrong among answered", pct(c.risk_SN[i]), C.sn]]
+      $("#b5c").innerHTML = [["Confidence · answers", pct(c.cov_SR[i]), C.sr], ["Confidence · wrong among answered", Viz.riskOf(c.risk_SR[i], c.cov_SR[i]), C.sr],
+        ["SelectiveNet · answers", pct(c.cov_SN[i]), C.sn], ["SelectiveNet · wrong among answered", Viz.riskOf(c.risk_SN[i], c.cov_SN[i]), C.sn]]
         .map(([a, b, col]) => `<div class="card" style="border-top:3px solid ${col}"><span>${a}</span><b>${b}</b></div>`).join("");
       const mk = (id, a, b, yl) => Viz.chart($(id), { series: [{ x: L, y: c[a].map(v => 100 * v), color: C.sr, label: "Confidence" }, { x: L, y: c[b].map(v => 100 * v), color: C.sn, label: "SelectiveNet" }],
         vline: L[i], xlim: [L[0], L[L.length - 1]], ylim: [0, Math.max(100 * Math.max(...c[a], ...c[b]) * 1.1, 5)], xlabel: kind + " severity", ylabel: yl, height: 170, yfmt: v => v.toFixed(0) + "%", xfmt: v => +v.toFixed(2) });

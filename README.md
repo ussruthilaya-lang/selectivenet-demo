@@ -86,8 +86,11 @@ Until real results exist, `python -m selectivenet.export_web --mock --mock-resul
 | `selectivenet/data.py, models.py, losses.py, train.py, outputs.py, export_web.py` | Pipeline and web export | Sruthilaya |
 | `selectivenet/metrics.py`, `evaluate.comparison_table`, `plots.py` | Metrics, comparison table, risk–coverage curves, difficult-examples grid | Reina |
 | `selectivenet/evaluate.py` (`calibration_table`, `trained_vs_calibrated_matrix`) | Calibration and per-coverage evidence | Divya |
-| `selectivenet/corruptions.py, shift.py` | Corruption extension (optional) | Sruthilaya |
+| `selectivenet/corruptions.py, shift.py` | Corruption extension: noise, blur, occlusion; thresholds fixed on clean data (`python -m selectivenet.shift`) | Sruthilaya |
 | `notebooks/train_colab.ipynb` | Train one model on Colab and download the result files | |
+| `notebooks/train_all_colab.ipynb`, `tools/extract_handoff.py` | Train all models in one run; extractor unpacks results when run through the VS Code Colab kernel | Sruthilaya |
+| `docs/panels/b8_game.js` | Driving game "You are the car"; add `?kiosk` to the URL for desk mode (big text, idle animation, resets after 60 s) | Sruthilaya |
+| `poster/` | Poster draft (`poster.html` to `poster.pdf`) | |
 | `results/` | Small `.npz`/`.json` outputs per trained model | |
 | `checkpoints/` | Model weights, about 15 MB each | |
 | `tests/` | Fast CPU tests: `python -m pytest -q` | |
