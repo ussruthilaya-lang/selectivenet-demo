@@ -21,7 +21,7 @@ def test_tables_and_plots():
     t = evaluate.comparison_table(res, n_boot=50)
     assert len(t) == len(res["selectivenet"]) and t["SR risk %"].between(0, 100).all()
     cal = evaluate.calibration_table(res)
-    assert (abs(cal["SelectiveNet, calibrated"] - 100 * cal["target c"]) < 3).all()
+    assert (abs(cal["SelectiveNet, calibrated"] - cal["target c"]) < 0.03).all()
     m = evaluate.trained_vs_calibrated_matrix(res)
     assert m.shape == (len(res["selectivenet"]),) * 2
     assert plots.plot_risk_coverage(res) is not None

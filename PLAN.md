@@ -77,7 +77,7 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 | What | Status | Notes |
 |---|---|---|
 | Risk–coverage curves + comparison table with 95% intervals | 🟡 drafted by Sruthilaya; Reina to review/edit | `docs/panels/b3_better.js`; same numbers as `evaluate.comparison_table` |
-| Python: `comparison_table`, `plots.py` (curves, difficult-examples grid), `metrics.py` review | 🟡 drafted by Sruthilaya; Reina to review/edit | specs in the files |
+| Python: `comparison_table`, `plots.py` (curves, difficult-examples grid), `metrics.py` review | ✅ implemented by Reina (her `evaluate.py` and `plots.py` replace Sruthilaya's drafts) | report draft in `report/reina_part.md` |
 
 ## P6 · Challenging the paper: the Critic role, shared
 Every question is answered as: **the skeptic's argument → our evidence (a live chart or number) → an honest verdict** ("paper holds", "doesn't hold" or "can't tell" are all valid). No verdict is written before the data is in.
