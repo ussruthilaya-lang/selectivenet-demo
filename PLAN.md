@@ -43,10 +43,10 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 | Repo, shared settings, results-file format, training script | Sruthilaya | ✅ | `selectivenet/outputs.py` documents the format |
 | Web export (`export_web.py`); mock mode for parallel work | Sruthilaya | ✅ | real → `docs/data/` (committed); mock → `docs/data-mock/` (ignored) |
 | Smoke test: training → results files → export | Sruthilaya | 🟡 | passes on random data (`tests/test_pipeline.py`); real CIFAR-10 run still to do on Colab |
-| Train **baseline** (confidence rejection) | Sruthilaya | ⬜ | `notebooks/train_colab.ipynb` |
-| Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
-| Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
-| Train SelectiveNet **c = 0.9** | Divya | ⬜ | |
+| Train **baseline** (confidence rejection) | Sruthilaya (Reina also trained one) | ✅ | `results/baseline/` is Sruthilaya's Colab run (7.96% test error); Reina's run (7.75%) is on branch `reina-train-c0.8` |
+| Train SelectiveNet **c = 0.7** | Sruthilaya | ✅ | `results/selectivenet_c0.7/` |
+| Train SelectiveNet **c = 0.8** | Reina | ✅ | 7.60% test error; `results/selectivenet_c0.8/` |
+| Train SelectiveNet **c = 0.9** | Divya (Sruthilaya also trained one) | ✅ | `results/selectivenet_c0.9/` is Sruthilaya's Colab run (7.41%); Divya's run (7.33%) is on branch `divya-internals` |
 | A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | 🟡 test written (`tests/test_evaluate_plots.py`); rerun on real data | the rubric demands the demo be accurate |
 | A8. Link check, what the TA will do: open the live link in a private/incognito window, then on a second device or a teammate's laptop (no installs, no sign-in); every panel loads, no MOCK banner, sliders respond, works on phone width | Sruthilaya | ⬜ | do after every deploy |
 | A9. Cross-read: each person opens the page cold and, for the two panels they did NOT build, checks each says what to notice in plain words and the numbers look sane; fix or report in the PR | all | ⬜ | replaces an outside tester |
