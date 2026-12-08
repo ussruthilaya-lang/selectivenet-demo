@@ -69,9 +69,9 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 *Goal: the technical explanation is something you can touch, not just read.*
 | What | Status | Notes |
 |---|---|---|
-| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | 🟡 | seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
-| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | 🟡 drafted by Sruthilaya; Divya to review/edit | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
-| Python: `calibration_table`, `trained_vs_calibrated_matrix` | 🟡 drafted by Sruthilaya; Divya to review/edit | evidence for C4, C5 |
+| P2 Inside the model: an inspector beside the P1 grid (hover to preview, click to pin): f / g scores and decisions for one image | ✅ reviewed by Divya | extended: per-image loss vs cutoff ℓ*. Seeded by Sruthilaya in `b2_inside.js`; **Divya owns and extends it** (e.g. show the loss terms). It renders into the right-hand column of P1, so keep it compact, no page jumps |
+| P7 How it learns (live): the tug-of-war in the browser: sliders for target coverage and λ, see each image's selection score move and the loss threshold ℓ* | ✅ reviewed by Divya | maths already in `docs/core.js` (`tugStep`, verified against finite differences); port visuals from explainer.ipynb cell 20 |
+| Python: `calibration_table`, `trained_vs_calibrated_matrix` | ✅ reviewed by Divya (baseline optional, SR row added) | evidence for C4, C5 |
 
 ## P3 · Is it better?: Reina
 | What | Status | Notes |
@@ -88,9 +88,9 @@ Each person builds their own block in their own file, so we cannot collide; the 
 | C1 | "More training / a bigger model fixes errors. Why must a model say no at all?" | Remaining error and its images (ambiguous, mislabelled); cost of a wrong answer | Reina · `b6_reina.js` | 🟡 drafted by Sruthilaya; Reina to review/edit |
 | C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head (P3) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
 | C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of wrong answer vs hand-off → best coverage (live slider) | Reina | 🟡 drafted by Sruthilaya; Reina to review/edit |
-| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | 🟡 drafted by Sruthilaya; Divya to review/edit |
-| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
-| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | 🟡 drafted by Sruthilaya; Divya to review/edit |
+| C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | ✅ reviewed by Divya; real data: g head worse than confidence on SelectiveNet's own f (doesn't hold); recheck when c=0.7 is in |
+| C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | ✅ reviewed by Divya; real data: baseline beats every SelectiveNet (doesn't hold); recheck when c=0.7 is in |
+| C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | ✅ reviewed by Divya; real data: g ≥ 0.5 overshoots by 2-3 points (calibration fixes it); scores are not probabilities (worst range off 32 points); recheck when c=0.7 is in |
 | C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | 🟡 drafted on mock data |
 | C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | 🟡 drafted; needs real shift.json |
 | C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | 🟡 drafted on mock data |

@@ -1,11 +1,25 @@
 /* B2: inside the model: the inspector that sits beside the grid.  OWNER: Divya (Paper internals). First version seeded by Sruthilaya; Divya extends it.
  * Hover any image in the grid to preview it; click to pin it. No scrolling, no page changes.
- * The element #b2 is created by b1_slider.js (it is the right-hand column of the first panel). */
+ * The element #b2 is created by b1_slider.js (it is the right-hand column of the first panel).
+ * Extension (Divya): the loss line. For the current model, this image's loss l = -log f(true class) is compared with the
+ * effective cutoff l* = r_hat + 2*lambda*phi_hat*max(0, c - phi_hat) from the SelectiveNet objective (Core.tugState, same maths as P7).
+ * Below l* the gradient pushes g up (answer), above it pushes g down (refuse). Computed over the display sample. */
 Panels.register("b2", function (el, ctx) {
-  const { C, data, state } = ctx, S = data.sprite;
-  const sortedVal = {};
+  const { C, data, state, Core } = ctx, S = data.sprite;
+  const LAMBDA = 32;                                    // matches selectivenet/config.py LAMBDA
+  const sortedVal = {}, lossCache = {};
   const pctile = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] < v) lo = m + 1; else hi = m; } return lo / arr.length; };
   const sorted = (id, a) => sortedVal[id] || (sortedVal[id] = Float64Array.from(a).sort());
+  const ce = p => -Math.log(Math.max(p, 1e-12));
+
+  /** Per-image losses and the objective's cutoff l* for one SelectiveNet, over the display sample (cached per model). */
+  function lossInfo(key) {
+    if (lossCache[key]) return lossCache[key];
+    const SN = data.selectivenet[key];
+    const losses = Array.from(data.sample, (i, k) => ce(SN.probs[k][data.y[i]]));
+    const z = Array.from(data.sample, i => SN.test_g[i]);
+    return (lossCache[key] = { losses, st: Core.tugState(losses, z, +key, LAMBDA) });
+  }
 
   el.innerHTML = `<div class="label">Inside the model</div><div id="b2-body"></div>`;
   const body = el.querySelector("#b2-body");
@@ -26,6 +40,9 @@ Panels.register("b2", function (el, ctx) {
     const rankG = pctile(sorted("g" + key, SN.val_g), gl), rankK = pctile(sorted("k", B.val_sr), kappa);
     const aSN = d.sn.accept[i], aSR = d.sr.accept[i], cut = (100 * (1 - state.coverage)).toFixed(1);
     const pinned = state.hover === null || state.hover === state.selected;
+    const L = lossInfo(key), li = L.losses[k], lstar = L.st.lstar, up = li < lstar;
+    const why = `Loss l = −log f(true class). Cutoff l* = r̂ + 2λφ̂·max(0, c − φ̂) = ${L.st.r.toFixed(2)} + penalty, `
+      + `for the model trained for ${Math.round(+key * 100)}% coverage (λ = ${LAMBDA}, φ̂ = ${(100 * L.st.phi).toFixed(0)}%).`;
 
     body.innerHTML = `
       <div class="pic"><canvas id="b2-img" width="96" height="96"></canvas>
@@ -34,7 +51,9 @@ Panels.register("b2", function (el, ctx) {
       <div class="head f"><b>SelectiveNet</b>
         ${rows(SN.probs[k], truth, C.sn)}
         <div class="gauge"><i style="left:${(100 * rankG).toFixed(1)}%"></i><u style="left:${cut}%"></u></div>
-        <small>g = ${g.toFixed(2)}</small> ${badge(aSN, ctx.errSN[key][i])}</div>
+        <small>g = ${g.toFixed(2)}</small> ${badge(aSN, ctx.errSN[key][i])}
+        <div class="lossrow" title="${why}"><small>loss ℓ = ${li.toFixed(2)} · cutoff ℓ* = ${lstar.toFixed(2)}</small><br>
+          <small>${up ? "↑ training pushes g up: loss below ℓ*" : "↓ training pushes g down: loss above ℓ*"}</small></div></div>
       <div class="head base"><b>Confidence only</b>
         ${rows(B.probs[k], truth, C.sr)}
         <div class="gauge"><i style="left:${(100 * rankK).toFixed(1)}%"></i><u style="left:${cut}%"></u></div>

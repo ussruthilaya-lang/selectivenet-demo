@@ -105,4 +105,7 @@ def trained_vs_calibrated_matrix(res, calibrate_to=None):
         for cc in cols:
             _, risk, _ = _calibrated(res["selectivenet"][tc], "g_logit", cc)
             matrix.loc[f"trained c={tc}", f"calibrated to {cc}"] = 100 * risk
+    if res.get("baseline") is not None:   # extra row (Divya's review): one Softmax Response model serves every column
+        for cc in cols:
+            matrix.loc["Softmax Response (one model)", f"calibrated to {cc}"] = 100 * _calibrated(res["baseline"], "sr", cc)[1]
     return matrix.round(2)

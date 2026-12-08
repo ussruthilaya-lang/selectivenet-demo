@@ -1,11 +1,11 @@
-/* B7: how it learns.  The "tug of war" from explainer.ipynb, live.  OWNER: Divya (Paper internals). First draft by Sruthilaya on Divya's behalf: Divya reviews and edits.
+/* B7: how it learns.  The "tug of war" from explainer.ipynb, live.  OWNER: Divya (Paper internals). First draft by Sruthilaya; reviewed/edited by Divya (y-axis 0-100%, full reset, what-to-notice line).
  * 20 toy images with FIXED losses. Each has a free selection value g = sigmoid(z). Gradient descent on  r_hat + lambda * max(0, c - coverage)^2.
  * The maths (Core.tugState / Core.tugStep) is the derivation in explainer.ipynb Step 3-4, verified against autograd-style finite differences. */
 Panels.register("b7", function (el, ctx) {
   const { C, Core } = ctx, M = 20;
   const rnd = Core.rng(3);                                             // gamma(2, 0.4)-like losses, deterministic
   const losses = Array.from({ length: M }, () => 0.4 * (-Math.log(1 - rnd()) - Math.log(1 - rnd()))).sort((a, b) => a - b);   // easiest -> hardest
-  let z, trace, steps, run = true, settled = false;
+  let z, trace, steps, run = true, settled = false, last = Infinity;
   const st = { c: 0.7, lam: 32 };
 
   el.innerHTML = `
@@ -19,10 +19,11 @@ Panels.register("b7", function (el, ctx) {
     <div class="cards" id="b7-cards"></div>
     <div class="chartwrap"><canvas id="b7-bars" height="250"></canvas></div>
     <div class="chartwrap"><canvas id="b7-trace"></canvas></div>
+    <p class="notice"><b>What to notice:</b> images whose loss is below the dashed line ℓ* get pushed toward answering, the rest toward refusing, until coverage reaches the target. Raise the target and ℓ* moves right, so harder images get answered. Set λ to 0 and nothing holds coverage up: the model refuses almost everything to look accurate.</p>
     <p class="fine">each bar = one image (easiest → hardest) · height = how much the model wants to answer it · ▲ pushed toward answer · ▼ pushed toward refuse · dashed = loss threshold ℓ*</p>`;
 
   const bars = el.querySelector("#b7-bars"), tr = el.querySelector("#b7-trace");
-  function reset() { z = new Array(M).fill(0); trace = []; steps = 0; settled = false; run = true; el.querySelector("#b7-play").textContent = "Pause"; }
+  function reset() { z = new Array(M).fill(0); trace = []; steps = 0; settled = false; last = Infinity; run = true; el.querySelector("#b7-play").textContent = "Pause"; }
 
   function draw() {
     const s = Core.tugState(losses, z, st.c, st.lam);
@@ -53,11 +54,10 @@ Panels.register("b7", function (el, ctx) {
 
     Viz.chart(tr, { series: [{ x: trace.map((_, i) => i), y: trace, color: C.sn, label: "coverage", width: 2 },
                               { x: [0, Math.max(steps, 1)], y: [st.c, st.c], color: "#9c9c9c", dash: [5, 5], label: "target", width: 1.2 }],
-      xlim: [0, Math.max(steps, 60)], ylim: [0.3, 1], xlabel: "gradient step", ylabel: "coverage", height: 170,
+      xlim: [0, Math.max(steps, 60)], ylim: [0, 1], xlabel: "gradient step", ylabel: "coverage", height: 170,
       xfmt: v => Math.round(v), yfmt: v => (100 * v).toFixed(0) + "%" });
   }
 
-  let last = Infinity;
   function frame() {
     if (run && !settled) {
       for (let i = 0; i < 12; i++) { z = Core.tugStep(losses, z, st.c, st.lam, 20); steps++; }
