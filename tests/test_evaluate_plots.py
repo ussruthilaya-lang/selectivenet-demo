@@ -23,7 +23,7 @@ def test_tables_and_plots():
     cal = evaluate.calibration_table(res)
     assert (abs(cal["SelectiveNet, calibrated"] - 100 * cal["target c"]) < 3).all()
     m = evaluate.trained_vs_calibrated_matrix(res)
-    assert m.shape == (len(res["selectivenet"]),) * 2
+    n = len(res["selectivenet"]); assert m.shape == (n + ("baseline" in res), n)   # +1 row: Softmax Response
     assert plots.plot_risk_coverage(res) is not None
     imgs = np.zeros((len(res["baseline"]["test"]["y"]), 32, 32, 3), dtype=np.uint8)
     classes = [str(i) for i in range(10)]
