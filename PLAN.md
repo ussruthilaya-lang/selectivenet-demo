@@ -35,9 +35,9 @@ how it learned to refuse, and what makes it fail. The page also **argues against
 | Repo, shared settings, results-file format, training script | Sruthilaya | ✅ | `selectivenet/outputs.py` documents the format |
 | Web export script + page data format (`export_web.py`) | Sruthilaya | 🟡 | has a flagged `--mock` mode so the page can be built before training ends |
 | Smoke test: tiny training run → results files | Sruthilaya | 🟡 | |
-| Train **baseline** (confidence rejection) | Sruthilaya | ⬜ | `notebooks/train_colab.ipynb` |
+| Train **baseline** (confidence rejection) | Reina (planned: Sruthilaya) | ✅ 2026-12-07 | `results/baseline/`, 40 epochs, full-coverage test error 7.75% |
 | Train SelectiveNet **c = 0.7** | Sruthilaya | ⬜ | |
-| Train SelectiveNet **c = 0.8** | Reina | ⬜ | |
+| Train SelectiveNet **c = 0.8** | Reina | ✅ 2026-12-06 | 40 epochs, full-coverage test error 7.60%. |
 | Train SelectiveNet **c = 0.9** | Divya | 🟡 | running on Colab T4 |
 
 ## B. Page panels (all in `docs/`, one panel per person so we don't collide)
@@ -45,19 +45,19 @@ how it learned to refuse, and what makes it fail. The page also **argues against
 |---|---|---|---|---|
 | B1. Page shell + **Accept/Reject slider** | Move coverage; thousands of images light up (answered) or dim (refused); live coverage and risk; wrong answers ringed red; compare the two methods | Sruthilaya | 🟡 | core of the demo |
 | B2. **Inside the model** | Click any image: see what each head computed (class probabilities, selection score, confidence) and each method's decision | Sruthilaya | ⬜ | |
-| B3. **Is it better?** | Risk–coverage curves + comparison table with 95% intervals, at matched coverage | Reina | ⬜ | `evaluate.py`/`plots.py` specs are the same numbers |
+| B3. **Is it better?** | Risk–coverage curves + comparison table with 95% intervals, at matched coverage | Reina | 🟡 | Python side done: `evaluate.py` (all three tables) and `plots.py`. Web panel not started: needs `docs/data/` (CIFAR-10 images) |
 | B4. **What messes it up** | Per-class view: which classes get refused, where mistakes slip through, which class pairs get confused | Divya | ⬜ | |
 | B5. **Corruption extension** | Slide blur/noise/occlusion; watch confidence, selection score and the decision change | Divya | ⬜ | `shift.py` writes the data |
-| B6. **Challenge the paper** | Questions + answers (see C), each backed by a live number or chart | Reina (lead), all write | ⬜ | |
+| B6. **Challenge the paper** | Questions + answers (see C), each backed by a live number or chart | Reina (lead), all write | ⬜ | C1–C3 text drafted in `report/reina_part.md` |
 
 ## C. Critical assessment: the questions we must answer
 Each question needs: *the skeptic's argument → our evidence (a chart or number from our results) → an honest verdict (including "paper holds" or "paper doesn't hold" or "can't tell")*. No verdict is written before the data is in.
 
 | # | Skeptic's question | Evidence we use | Who | Status |
 |---|---|---|---|---|
-| C1 | "More training / a bigger model will fix the errors. Why must a model say no at all?" | Remaining error and its images; some images are ambiguous or mislabelled; cost of a wrong answer | Reina | ⬜ |
-| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head table (B3) | Reina | ⬜ |
-| C3 | "Is the improvement real or noise?" | 95% intervals; we trained **one seed** (state it as a limitation) | Reina | ⬜ |
+| C1 | "More training / a bigger model will fix the errors. Why must a model say no at all?" | Remaining error and its images; some images are ambiguous or mislabelled; cost of a wrong answer | Reina | 🟡 evidence drafted (baseline errors); image grid and verdict pending |
+| C2 | "Just treat low confidence as a 'no'. Why do we need this paper?" | Confidence rejection **is** the baseline; head-to-head table (B3) | Reina | 🟡 evidence at c = 0.8; verdict waits for c = 0.7 / 0.9 |
+| C3 | "Is the improvement real or noise?" | 95% intervals; we trained **one seed** (state it as a limitation) | Reina | 🟡 bootstrap done at c = 0.8; verdict pending |
 | C4 | "Is the gain from the abstain head, or just better features?" | The diagnostic column: confidence rejection on SelectiveNet's own predictor | Divya | ⬜ |
 | C5 | "It needs a separate model per coverage. Is that practical?" | Trained-vs-calibrated matrix; baseline gives every coverage from one model | Divya | ⬜ |
 | C6 | "Refusing isn't free. Who handles the refused images?" | Cost calculator: cost of a wrong answer vs cost of a hand-off → best coverage (live slider) | Sruthilaya | ⬜ |
@@ -69,8 +69,8 @@ Each question needs: *the skeptic's argument → our evidence (a chart or number
 |---|---|---|
 | Context: why abstention matters | Sruthilaya | ⬜ |
 | Method: architecture, loss, what the formulas mean | Sruthilaya | ⬜ |
-| Assessment of the paper (from section C) | Reina | ⬜ |
-| Results | Reina | ⬜ |
+| Assessment of the paper (from section C) | Reina | 🟡 draft in `report/reina_part.md` |
+| Results | Reina | 🟡 draft in `report/reina_part.md`; c = 0.7 / 0.9 placeholders |
 | Extension + limitations (single seed, 40 vs 300 epochs, smaller network, CIFAR-10 only) | Divya | ⬜ |
 | Publish the page (GitHub Pages) and test the link on a fresh computer | Sruthilaya | ⬜ |
 | Slides + rehearsal | all | ⬜ |
@@ -94,7 +94,7 @@ One each, so nobody is blocked and nobody is overloaded.
 | PR | Author | Reviewer | Status |
 |---|---|---|---|
 | Foundation + page shell | Sruthilaya | Divya | ⬜ not opened |
-| Results panels (B3) + critique (B6/C1–C3) | Reina | Sruthilaya | ⬜ |
+| Results panels (B3) + critique (B6/C1–C3) | Reina | Sruthilaya | 🟡 open, branch `reina-train-c0.8` |
 | Failure + corruption panels (B4/B5, C4/C5/C8) | Divya | Reina | ⬜ |
 
 ## Open decisions
