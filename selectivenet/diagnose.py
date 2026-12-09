@@ -67,7 +67,8 @@ def main():
         net.load_state_dict(torch.load(Path(CKPT_DIR) / f"{tag}.pt", map_location=dev))
         res = {name: split_stats(collect_outputs(net, ld, dev), is_sn) for name, ld in loaders.items()}
         (out_dir / f"{tag}.json").write_text(json.dumps(res, indent=1))
-        line = "  ".join(f"{k}: err {v['error']:.3f} sr {v['auroc_sr']:.3f}" + (f" g {v['auroc_g']:.3f}" if is_sn else "") for k, v in res.items())
+        f3 = lambda x: "n/a" if x is None else f"{x:.3f}"   # AUROC is undefined when a split has no mistakes
+        line = "  ".join(f"{k}: err {v['error']:.4f} sr {f3(v['auroc_sr'])}" + (f" g {f3(v['auroc_g'])}" if is_sn else "") for k, v in res.items())
         print(f"{tag:34s} {line}")
 
 
