@@ -258,3 +258,6 @@ body.tabbed main { position: relative; min-height: 70vh; }
 .try { margin: 6px 0 14px; padding-left: 20px; color: var(--ink2); } .try li { margin: 3px 0; }
 /* tabs replace scroll-reveal: no tilt animation (it inflated the page height) */
 body.tabbed section.reveal, body.tabbed section.reveal.in { transform: none !important; opacity: 1 !important; transition: none !important; }
+
+/* "Cats & dogs" focus note sits across the whole card row */
+.focusnote { grid-column: 1 / -1; margin: 0; }
