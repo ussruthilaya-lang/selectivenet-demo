@@ -55,3 +55,14 @@ def test_runner_and_analysis_roundtrip(tmp_path, monkeypatch):
     assert all(r["coverage"] >= sn_cov[key(r)] for r in rows if r["method"] == "Rescue")   # rescue only ever adds answers
     sa.write_csv(rows, tmp_path / "s.csv"); assert (tmp_path / "s.csv").exists()
     assert {r["kind"] for r in sa.summary(rows)} == {"clean", "noise", "blur", "occlusion", "mist"}
+
+
+def test_long_runs_get_their_own_arm():
+    assert tag_for("baseline", variant="ep300", seed=1) == "baseline_ep300_s1"
+    assert sa.split_tag("selectivenet_c0.9_ep300_s1") == ("selectivenet_c0.9", "_ep300_s1")
+    d = {"y": np.zeros(4, int), "kinds": np.array(["clean", "noise"]), "levels": np.array([0.0, 0.1]), "coverage": 0.9,
+         "pred": np.zeros((2, 4), np.int8), "sr": np.ones((2, 4), np.float32), "tau_sr": 0.5, "tau_g": 0.0,
+         "g_logit": np.ones((2, 4), np.float32)}
+    rows = sa.analyse({"baseline_ep300_s1": d, "selectivenet_c0.9_ep300_s1": d, "baseline_s1": d, "selectivenet_c0.9_s1": d})
+    assert {r["arm"] for r in rows} == {"long-trained", "clean-trained"}
+    assert any(r["arm"] == "long-trained" and r["method"] == "Rescue" for r in rows)       # the pair is matched within the long arm

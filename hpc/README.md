@@ -6,7 +6,7 @@ Written from the [NURC docs](https://rc-docs.northeastern.edu/en/explorer-main/g
 ## One time (login node)
 ```bash
 git clone https://github.com/ussruthilaya-lang/selectivenet-demo.git && cd selectivenet-demo
-bash hpc/setup_env.sh              # makes the conda env "selectivenet" and installs the package
+bash hpc/setup_env.sh              # checks the anaconda module has PyTorch and what we need (installs only what is missing)
 source hpc/env.sh                  # loads modules + activates the env (the sbatch jobs do this themselves)
 python tools/prefetch_data.py      # downloads CIFAR-10 (compute nodes may not have internet)
 python -m pytest -q                # optional, 30 s on CPU

@@ -62,7 +62,8 @@ def analyse(study):
     rows = []
     for tag, d in study.items():
         stem, suffix = split_tag(tag)
-        arm = "corrupted-trained" if "_corr" in suffix else "no-helper" if "_noaux" in suffix else "clean-trained"
+        arm = ("corrupted-trained" if "_corr" in suffix else "no-helper" if "_noaux" in suffix
+               else "long-trained" if re.search(r"_ep\d+", suffix) else "clean-trained")
         m = re.search(r"_s(\d+)$", suffix)
         seed = m.group(1) if m else "42"
         c = float(d["coverage"])
@@ -112,6 +113,15 @@ def print_summary(rows):
               f"{100*r['wrong_answers']:>10.1f}%{100*r['refused_right']:>18.1f}%")
 
 
+def clean_table(rows):
+    """Clean images only, thresholds at the 90% target: error among answered, per arm and method. The headline SR-vs-SelectiveNet comparison."""
+    print("\nClean images, error among answered (target coverage 90%):")
+    print(f"{'arm':18}{'model':34}{'method':9}{'answered':>10}{'risk':>8}")
+    for r in rows:
+        if r["kind"] == "clean":
+            print(f"{r['arm']:18}{r['model']:34}{r['method']:9}{100*r['coverage']:>9.1f}%{100*r['risk']:>7.2f}%")
+
+
 def main(study_dir=None, out=None):
     study = load_study(study_dir or RESULTS_DIR / "study")
     if not study:
@@ -119,6 +129,7 @@ def main(study_dir=None, out=None):
     rows = analyse(study)
     write_csv(rows, out or RESULTS_DIR / "study_summary.csv")
     print_summary(rows)
+    clean_table(rows)
 
 
 if __name__ == "__main__":

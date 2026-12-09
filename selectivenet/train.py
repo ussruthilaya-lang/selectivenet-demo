@@ -82,7 +82,8 @@ def main():
         p.error("--alpha only applies to selectivenet")
     if args.alpha != ALPHA and args.alpha != 1.0:
         p.error("--alpha: only the paper value or 1.0 (no helper head) is supported, so tags stay unambiguous")
-    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), ("noaux", args.alpha == 1.0 and args.model == "selectivenet")) if on)
+    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), ("noaux", args.alpha == 1.0 and args.model == "selectivenet"),
+                                       (f"ep{args.epochs}", args.epochs != EPOCHS)) if on)      # e.g. selectivenet_c0.9_ep300_s1
     tag = tag_for(args.model, args.coverage, variant=variant, seed=args.seed)
 
     device = get_device()
