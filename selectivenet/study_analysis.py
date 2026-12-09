@@ -63,7 +63,7 @@ def analyse(study):
     for tag, d in study.items():
         stem, suffix = split_tag(tag)
         arm = ("corrupted-trained" if "_corr" in suffix else "no-helper" if "_noaux" in suffix
-               else "long-trained" if re.search(r"_ep\d+", suffix) else "clean-trained")
+               else "helper-weight" if re.search(r"_a\d", suffix) else "long-trained" if re.search(r"_ep\d+", suffix) else "clean-trained")
         m = re.search(r"_s(\d+)$", suffix)
         seed = m.group(1) if m else "42"
         c = float(d["coverage"])

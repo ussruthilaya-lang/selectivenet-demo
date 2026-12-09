@@ -14,7 +14,7 @@ def compute_selectivenet_loss(model, x, y, c, lam=LAMBDA, alpha=ALPHA):
     penalty = lam * torch.clamp(c - coverage, min=0.0) ** 2
     aux_loss = F.cross_entropy(out["h"], y)
     loss = alpha * (selective_risk + penalty) + (1 - alpha) * aux_loss
-    return loss, {"sel_risk": selective_risk.item(), "coverage": coverage.item()}
+    return loss, {"sel_risk": selective_risk.item(), "coverage": coverage.item(), "aux_loss": aux_loss.item()}
 
 
 def compute_standard_loss(model, x, y):

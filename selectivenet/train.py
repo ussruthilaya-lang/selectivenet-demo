@@ -4,6 +4,7 @@ Train one model and write checkpoint + result files.
     python -m selectivenet.train --model baseline
     python -m selectivenet.train --model selectivenet --coverage 0.7
     python -m selectivenet.train --model selectivenet --coverage 0.8 --trainer "Reina"
+    python -m selectivenet.train --model selectivenet --coverage 0.8 --alpha 1.0   # Experiment 2
 
 Outputs:
     checkpoints/<tag>.pt        model weights (state dict only, ~15 MB)
@@ -63,6 +64,9 @@ def main():
     p.add_argument("--model", choices=["baseline", "selectivenet"], required=True)
     p.add_argument("--coverage", type=float, help="target coverage c (selectivenet only)")
     p.add_argument("--epochs", type=int, default=EPOCHS)
+    p.add_argument("--alpha", type=float, default=ALPHA,
+                   help="weight of the selective loss; 1 - alpha goes to the helper (auxiliary) head (selectivenet only). "
+                        "1.0 switches the helper head off (tag gets _noaux); other non-default values get _a<alpha>, so a main run is never overwritten")
     p.add_argument("--trainer", default="unknown", help="your name, recorded in meta.json")
     p.add_argument("--num-workers", type=int, default=2)
     p.add_argument("--train-subset", type=int, default=None, help="DEBUG ONLY: use N training images")
@@ -71,8 +75,6 @@ def main():
     p.add_argument("--seed", type=int, default=SEED, help="training seed; a non-default seed gets a _s<seed> tag so it never overwrites the main run")
     p.add_argument("--augment", choices=["none", "corrupt"], default="none",
                    help="'corrupt': train on noise/blur/occlusion-corrupted images (tag gets _corr); mist is never used in training")
-    p.add_argument("--alpha", type=float, default=ALPHA,
-                   help="selective-vs-auxiliary loss weight; 1.0 removes the helper head's influence (tag gets _noaux), selectivenet only")
     p.add_argument("--force", action="store_true", help="retrain even if a checkpoint exists")
     args = p.parse_args()
 
@@ -80,14 +82,13 @@ def main():
         p.error("--coverage is required for selectivenet")
     if args.alpha != ALPHA and args.model != "selectivenet":
         p.error("--alpha only applies to selectivenet")
-    if args.alpha != ALPHA and args.alpha != 1.0:
-        p.error("--alpha: only the paper value or 1.0 (no helper head) is supported, so tags stay unambiguous")
-    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), ("noaux", args.alpha == 1.0 and args.model == "selectivenet"),
-                                       (f"ep{args.epochs}", args.epochs != EPOCHS)) if on)      # e.g. selectivenet_c0.9_ep300_s1
-    tag = tag_for(args.model, args.coverage, variant=variant, seed=args.seed)
+    if not 0.0 <= args.alpha <= 1.0:
+        p.error("--alpha must be between 0 and 1")
+    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), (f"ep{args.epochs}", args.epochs != EPOCHS)) if on)   # e.g. selectivenet_c0.9_ep300_s1
+    tag = tag_for(args.model, args.coverage, variant=variant, seed=args.seed, alpha=args.alpha if args.model == "selectivenet" else None)
 
     device = get_device()
-    print(f"[{tag}] device={device} epochs={args.epochs}")
+    print(f"[{tag}] device={device} epochs={args.epochs} alpha={args.alpha}")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
 
@@ -97,9 +98,9 @@ def main():
     if args.model == "baseline":
         model, loss_fn = StandardClassifier(), compute_standard_loss
     else:
-        c = args.coverage
+        c, alpha = args.coverage, args.alpha
         model = SelectiveNet()
-        loss_fn = lambda m, x, y: compute_selectivenet_loss(m, x, y, c, alpha=args.alpha)  # noqa: E731
+        loss_fn = lambda m, x, y: compute_selectivenet_loss(m, x, y, c, alpha=alpha)  # noqa: E731
 
     ckpt_path = f"{args.ckpt_dir}/{tag}.pt"
     from pathlib import Path
@@ -118,7 +119,8 @@ def main():
     val = collect_outputs(model, val_loader, device)
     test = collect_outputs(model, test_loader, device)
     meta = {"tag": tag, "model": args.model, "coverage": args.coverage, "epochs": args.epochs,
-            "seed": args.seed, "lambda": LAMBDA, "alpha": args.alpha, "augment": args.augment, "trainer": args.trainer,
+            "seed": args.seed, "lambda": LAMBDA, "augment": args.augment,
+            "alpha": args.alpha if args.model == "selectivenet" else None, "trainer": args.trainer,
             "device": str(device), "train_minutes": round(minutes, 1),
             "train_subset": args.train_subset, "full_coverage_test_error": float(test["err"].mean())}
     if history is None:   # re-exporting from an existing checkpoint: keep old history if present

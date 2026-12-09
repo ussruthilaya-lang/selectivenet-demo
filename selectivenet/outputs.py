@@ -14,14 +14,14 @@ Results contract (the demo and everyone's code rely on this):
     results/<tag>/history.json   per-epoch training stats
     results/<tag>/meta.json      epochs, seed, target coverage, lambda, alpha, who trained it
 
-<tag> is 'baseline' or 'selectivenet_c0.7' / '_c0.8' / '_c0.9'.
+<tag> is 'baseline' or 'selectivenet_c0.7' / '_c0.8' / '_c0.9'; Experiment 2 adds 'selectivenet_c0.8_a<alpha>' (alpha 1.0 is '_noaux').
 """
 import json
 from pathlib import Path
 
 import numpy as np
 
-from .config import RESULTS_DIR, TARGET_COVERAGES, tag_for
+from .config import ALPHA, RESULTS_DIR, TARGET_COVERAGES, tag_for
 
 
 def collect_outputs(model, batches, device="cpu"):
@@ -86,3 +86,19 @@ def load_all(results_dir=RESULTS_DIR, coverages=TARGET_COVERAGES):
     snets = {c: load_tag(tag_for("selectivenet", c), rd) for c in coverages
              if (rd / tag_for("selectivenet", c) / "test.npz").exists()}
     return {"baseline": baseline, "selectivenet": snets}
+
+
+ALPHAS = [0.25, 0.5, 0.75, 1.0]
+
+
+def load_alpha_sweep(results_dir=RESULTS_DIR, coverage=0.8, alphas=ALPHAS):
+    """
+    Experiment 2: SelectiveNets trained for the same coverage with different alpha (auxiliary-loss weight).
+    alpha = 0.5 is the main run 'selectivenet_c0.8'. Missing runs are skipped.
+
+    Returns:
+        {alpha: {...}, ...}
+    """
+    rd = Path(results_dir)
+    tags = {a: tag_for("selectivenet", coverage, alpha=a) for a in alphas}
+    return {a: load_tag(t, rd) for a, t in tags.items() if (rd / t / "test.npz").exists()}

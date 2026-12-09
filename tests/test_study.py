@@ -66,3 +66,14 @@ def test_long_runs_get_their_own_arm():
     rows = sa.analyse({"baseline_ep300_s1": d, "selectivenet_c0.9_ep300_s1": d, "baseline_s1": d, "selectivenet_c0.9_s1": d})
     assert {r["arm"] for r in rows} == {"long-trained", "clean-trained"}
     assert any(r["arm"] == "long-trained" and r["method"] == "Rescue" for r in rows)       # the pair is matched within the long arm
+
+
+def test_helper_weight_tags_unify_both_experiments():
+    assert tag_for("selectivenet", 0.9, alpha=1.0, seed=1) == "selectivenet_c0.9_noaux_s1"          # the study's no-helper run keeps its name
+    assert tag_for("selectivenet", 0.8, alpha=0.25) == "selectivenet_c0.8_a0.25"                    # Reina's sweep
+    assert tag_for("selectivenet", 0.8, alpha=0.5) == "selectivenet_c0.8"                           # the paper's value is the main run
+    assert tag_for("baseline", alpha=1.0) == "baseline"
+    assert sa.split_tag("selectivenet_c0.9_a0.25")[1] == "_a0.25"
+    d = {"y": np.zeros(4, int), "kinds": np.array(["clean"]), "levels": np.array([0.0]), "coverage": 0.9, "pred": np.zeros((1, 4), np.int8),
+         "sr": np.ones((1, 4), np.float32), "tau_sr": 0.5, "tau_g": 0.0, "g_logit": np.ones((1, 4), np.float32)}
+    assert {r["arm"] for r in sa.analyse({"selectivenet_c0.9_a0.25": d})} == {"helper-weight"}      # never mixed into the clean-trained arm

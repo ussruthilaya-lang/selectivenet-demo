@@ -22,9 +22,18 @@ CLASSES = ["airplane", "automobile", "bird", "cat", "deer",
            "dog", "frog", "horse", "ship", "truck"]
 
 
-def tag_for(model: str, coverage: Optional[float] = None, variant: str = "", seed: int = SEED) -> str:
+def alpha_variant(alpha: Optional[float]) -> str:
+    """Tag part for the helper-head weight: '' for the paper's value, 'noaux' for 1.0 (helper head switched off), else 'a<alpha>'."""
+    if alpha is None or alpha == ALPHA:
+        return ""
+    return "noaux" if alpha == 1.0 else f"a{alpha}"
+
+
+def tag_for(model: str, coverage: Optional[float] = None, variant: str = "", seed: int = SEED, alpha: Optional[float] = None) -> str:
     """Name used for checkpoint / results folders: 'baseline' or 'selectivenet_c0.7'.
-    variant ('corr' = trained on corrupted images, 'noaux' = no helper head) and a non-default seed are appended,
-    e.g. 'selectivenet_c0.9_corr_s1', so a study run never overwrites a main run."""
+    variant ('corr' = trained on corrupted images, 'ep300' = non-default epochs), the helper-head weight (alpha: 'noaux' for 1.0,
+    'a0.25' for other values; selectivenet only) and a non-default seed are appended, e.g. 'selectivenet_c0.9_corr_s1',
+    so an experiment never overwrites a main run."""
     base = "baseline" if model == "baseline" else f"selectivenet_c{coverage}"
-    return base + (f"_{variant}" if variant else "") + ("" if seed == SEED else f"_s{seed}")
+    parts = [v for v in (variant, alpha_variant(alpha) if model != "baseline" else "") if v]
+    return base + "".join(f"_{v}" for v in parts) + ("" if seed == SEED else f"_s{seed}")
