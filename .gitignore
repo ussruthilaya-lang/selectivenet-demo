@@ -12,3 +12,9 @@ results-mock/
 .DS_Store
 
 handoff.zip
+
+# study checkpoints stay on the cluster (results/ is what we commit)
+/checkpoints/*_s[0-9]*.pt
+/checkpoints/*_corr*.pt
+/checkpoints/*_noaux*.pt
+/logs/

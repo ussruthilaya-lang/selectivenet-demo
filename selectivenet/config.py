@@ -22,8 +22,9 @@ CLASSES = ["airplane", "automobile", "bird", "cat", "deer",
            "dog", "frog", "horse", "ship", "truck"]
 
 
-def tag_for(model: str, coverage: Optional[float] = None) -> str:
-    """Name used for checkpoint / results folders: 'baseline' or 'selectivenet_c0.7'."""
-    if model == "baseline":
-        return "baseline"
-    return f"selectivenet_c{coverage}"
+def tag_for(model: str, coverage: Optional[float] = None, variant: str = "", seed: int = SEED) -> str:
+    """Name used for checkpoint / results folders: 'baseline' or 'selectivenet_c0.7'.
+    variant ('corr' = trained on corrupted images, 'noaux' = no helper head) and a non-default seed are appended,
+    e.g. 'selectivenet_c0.9_corr_s1', so a study run never overwrites a main run."""
+    base = "baseline" if model == "baseline" else f"selectivenet_c{coverage}"
+    return base + (f"_{variant}" if variant else "") + ("" if seed == SEED else f"_s{seed}")

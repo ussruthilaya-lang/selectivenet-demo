@@ -17,6 +17,7 @@ import torch
 from tqdm import tqdm
 
 from .config import ALPHA, CKPT_DIR, EPOCHS, LAMBDA, RESULTS_DIR, SEED, tag_for
+from .corruptions import corrupt_for_training
 from .data import load_cifar10
 from .losses import compute_selectivenet_loss, compute_standard_loss
 from .models import SelectiveNet, StandardClassifier
@@ -27,7 +28,7 @@ def get_device():
     return torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def train_model(model, loss_fn, train_loader, device, epochs=EPOCHS, lr=0.1, desc="Training"):
+def train_model(model, loss_fn, train_loader, device, epochs=EPOCHS, lr=0.1, desc="Training", augment=None):
     """SGD (momentum 0.9, nesterov, wd 5e-4) with cosine schedule. Returns (model, history)."""
     model.to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=lr, momentum=0.9, weight_decay=5e-4, nesterov=True)
@@ -40,6 +41,8 @@ def train_model(model, loss_fn, train_loader, device, epochs=EPOCHS, lr=0.1, des
         sums, n = {}, 0
         for x, y in train_loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+            if augment is not None:
+                x = augment(x)
             loss, stats = loss_fn(model, x, y)
             optimizer.zero_grad(set_to_none=True)
             loss.backward()
@@ -66,12 +69,21 @@ def main():
     p.add_argument("--results-dir", default=str(RESULTS_DIR))
     p.add_argument("--ckpt-dir", default=str(CKPT_DIR))
     p.add_argument("--seed", type=int, default=SEED, help="training seed; a non-default seed gets a _s<seed> tag so it never overwrites the main run")
+    p.add_argument("--augment", choices=["none", "corrupt"], default="none",
+                   help="'corrupt': train on noise/blur/occlusion-corrupted images (tag gets _corr); mist is never used in training")
+    p.add_argument("--alpha", type=float, default=ALPHA,
+                   help="selective-vs-auxiliary loss weight; 1.0 removes the helper head's influence (tag gets _noaux), selectivenet only")
     p.add_argument("--force", action="store_true", help="retrain even if a checkpoint exists")
     args = p.parse_args()
 
     if args.model == "selectivenet" and args.coverage is None:
         p.error("--coverage is required for selectivenet")
-    tag = tag_for(args.model, args.coverage) + ("" if args.seed == SEED else f"_s{args.seed}")
+    if args.alpha != ALPHA and args.model != "selectivenet":
+        p.error("--alpha only applies to selectivenet")
+    if args.alpha != ALPHA and args.alpha != 1.0:
+        p.error("--alpha: only the paper value or 1.0 (no helper head) is supported, so tags stay unambiguous")
+    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), ("noaux", args.alpha == 1.0 and args.model == "selectivenet")) if on)
+    tag = tag_for(args.model, args.coverage, variant=variant, seed=args.seed)
 
     device = get_device()
     print(f"[{tag}] device={device} epochs={args.epochs}")
@@ -86,7 +98,7 @@ def main():
     else:
         c = args.coverage
         model = SelectiveNet()
-        loss_fn = lambda m, x, y: compute_selectivenet_loss(m, x, y, c)  # noqa: E731
+        loss_fn = lambda m, x, y: compute_selectivenet_loss(m, x, y, c, alpha=args.alpha)  # noqa: E731
 
     ckpt_path = f"{args.ckpt_dir}/{tag}.pt"
     from pathlib import Path
@@ -97,14 +109,15 @@ def main():
         model.load_state_dict(torch.load(ckpt_path, map_location=device))
         history = None
     else:
-        model, history = train_model(model, loss_fn, train_loader, device, epochs=args.epochs, desc=tag)
+        augment = corrupt_for_training if args.augment == "corrupt" else None
+        model, history = train_model(model, loss_fn, train_loader, device, epochs=args.epochs, desc=tag, augment=augment)
         torch.save(model.state_dict(), ckpt_path)
     minutes = (time.time() - t0) / 60
 
     val = collect_outputs(model, val_loader, device)
     test = collect_outputs(model, test_loader, device)
     meta = {"tag": tag, "model": args.model, "coverage": args.coverage, "epochs": args.epochs,
-            "seed": args.seed, "lambda": LAMBDA, "alpha": ALPHA, "trainer": args.trainer,
+            "seed": args.seed, "lambda": LAMBDA, "alpha": args.alpha, "augment": args.augment, "trainer": args.trainer,
             "device": str(device), "train_minutes": round(minutes, 1),
             "train_subset": args.train_subset, "full_coverage_test_error": float(test["err"].mean())}
     if history is None:   # re-exporting from an existing checkpoint: keep old history if present
