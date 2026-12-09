@@ -98,4 +98,5 @@ Panels.register("b6d", function (el, ctx) {
       RG.bins.map((x, i) => `<tr><td>${lab(i)}</td>${cellB(x)}${cellB(RS.bins[i])}</tr>`).join("") +
       `</table>${Viz.verdict(kind2, txt2, ctx)}</div>`;
   })();
+  Viz.foldTables(el, "Show the table");
 });

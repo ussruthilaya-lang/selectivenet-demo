@@ -33,16 +33,14 @@ Panels.register("b6s", function (el, ctx) {
       ${Viz.verdict(kind, txt + " Seed-to-seed variation is not measured: one training run each.", ctx)}</div>`;
   })();
 
-  // ---- C8: from the corruption extension (data/shift.json) ----------------------------------------------------------------
+  // ---- C8: the answer lives in the Extension tab (data/study.json, computed from the study runs) ----------------------------------
   const c8 = el.querySelector("#c8");
   c8.innerHTML = `<div class="qh"><b>C8</b> “Does it still work when images get worse?”</div><div class="qb" id="c8b"></div>`;
-  const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); });
-  get("data/shift.json").catch(() => get("data-mock/shift.json")).then(S => {
-    c8.querySelector("#c8b").innerHTML = `<p class="ev">Thresholds fixed on clean images; results at the worst severity of each corruption (Extension tab):</p>
-      <table class="tbl"><tr><th></th><th>answered: SelectiveNet</th><th>answered: confidence</th><th>wrong among answered: SelectiveNet</th><th>wrong among answered: confidence</th></tr>` +
-      S.kinds.map(k => { const c = S.curves[k], n = c.levels.length - 1;
-        return `<tr><td>${k}</td><td>${Viz.pct(c.cov_SN[n])}</td><td>${Viz.pct(c.cov_SR[n])}</td><td>${Viz.riskOf(c.risk_SN[n], c.cov_SN[n])}</td><td>${Viz.riskOf(c.risk_SR[n], c.cov_SR[n])}</td></tr>`; }).join("") + `</table>` + Viz.shiftVerdict(S);
-  }, () => { c8.querySelector("#c8b").innerHTML = Viz.verdict("maybe", "Not tested yet: run python -m selectivenet.shift to produce the corruption results.", null); });
+  fetch("data/study.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(S => {
+    const A = S.damage.arms, ks = S.damage.kinds, w = ks.filter(k => A["corrupted-trained"].SN[k].risk >= A["corrupted-trained"].SR[k].risk).length;
+    c8.querySelector("#c8b").innerHTML = Viz.verdict(w === ks.length ? "no" : w === 0 ? "yes" : "maybe",
+      `After training on damaged images both methods cope far better, but SelectiveNet makes fewer mistakes than confidence on ${ks.length - w} of ${ks.length} damage types. Without that training both fail badly, and which one is worse changed between our two training runs. Details in the Extension tab.`, null);
+  }, () => { c8.querySelector("#c8b").innerHTML = Viz.verdict("maybe", "Run python -m selectivenet.export_study to produce the study results.", null); });
 
   // ---- C9: how faithful is the reproduction --------------------------------------------------------------------------------
   (function c9() {

@@ -6,8 +6,9 @@ Panels.register("b3", function (el, ctx) {
     <div class="label">IS IT BETTER?</div>
     <h2>Same coverage, who is wrong less often?</h2>
     <div class="chartwrap"><canvas id="b3-chart"></canvas></div>
-    <div class="tablewrap"><table class="tbl" id="b3-table"></table></div>
-    <div id="b3-verdict"></div>`;
+    <div id="b3-verdict"></div>
+    <div class="tablewrap"><table class="tbl" id="b3-table"></table></div>`;
+  Viz.foldTables(el, "Show the numbers behind the curves");
 
   const curves = {};                                                    // risk–coverage curves, computed once
   const curve = (id, scores, err) => curves[id] || (curves[id] = Core.rcCurve(scores, err));

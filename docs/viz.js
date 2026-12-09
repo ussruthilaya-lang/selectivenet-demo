@@ -105,5 +105,16 @@
     return `<div class="verdict v-${kind}"><b>${lab}</b> ${text}${ctx && ctx.data.mock ? ' <em>· mock data</em>' : ""}</div>`;
   };
 
+  /** Wrap every table inside `root` in a closed <details>, so the page shows the verdict and the reader opens the numbers only if wanted. */
+  Viz.foldTables = function (root, label) {
+    root.querySelectorAll("table.tbl").forEach(t => {
+      const host = t.closest(".tablewrap") || t;
+      if (host.parentNode.matches("details.fold")) return;
+      const d = document.createElement("details"), s = document.createElement("summary");
+      d.className = "fold"; s.textContent = label || "Show the table";
+      host.parentNode.insertBefore(d, host); d.appendChild(s); d.appendChild(host);
+    });
+  };
+
   root.Viz = Viz;
 })(window);
