@@ -22,8 +22,12 @@ CLASSES = ["airplane", "automobile", "bird", "cat", "deer",
            "dog", "frog", "horse", "ship", "truck"]
 
 
-def tag_for(model: str, coverage: Optional[float] = None) -> str:
-    """Name used for checkpoint / results folders: 'baseline' or 'selectivenet_c0.7'."""
+def tag_for(model: str, coverage: Optional[float] = None, alpha: Optional[float] = None) -> str:
+    """Name used for checkpoint / results folders: 'baseline', 'selectivenet_c0.7',
+    or, for a non-default alpha (Experiment 2), 'selectivenet_c0.8_a1.0'."""
     if model == "baseline":
         return "baseline"
-    return f"selectivenet_c{coverage}"
+    tag = f"selectivenet_c{coverage}"
+    if alpha is not None and alpha != ALPHA:
+        tag += f"_a{alpha}"
+    return tag
