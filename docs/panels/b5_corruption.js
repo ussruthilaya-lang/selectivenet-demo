@@ -5,7 +5,7 @@
  *   strips:[{id, y, kinds:{kind:{sr, g, acc_sr, acc_sn, pred_sr, pred_sn, row}}}], sheet: path of shift.png (row=`row`, col=level), tile}. */
 Panels.register("b5", function (el, ctx) {
   const { C, classes } = ctx, pct = Viz.pct;
-  el.innerHTML = `<div class="label">EXTENSION: WHEN THE IMAGE GETS WORSE</div><h2>Does it step back when images degrade?</h2><div id="b5-body"><p class="fine">Loading…</p></div>`;
+  el.innerHTML = `<div class="label">TRY IT</div><h2>Pick an image, then make it worse</h2><div id="b5-body"><p class="fine">Loading…</p></div>`;
   const body = el.querySelector("#b5-body");
   const get = u => fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); });
   get("data/shift.json").catch(() => get("data-mock/shift.json")).then(run, () => {
@@ -22,10 +22,8 @@ Panels.register("b5", function (el, ctx) {
       <div class="cards" id="b5c"></div>
       <div class="chartwrap"><canvas id="b5cov"></canvas></div><div class="chartwrap"><canvas id="b5risk"></canvas></div>
       <canvas id="b5s" class="strip"></canvas>
-      <p class="note">Under each image: <span style="color:var(--sr)">confidence</span> and <span style="color:var(--sn)">SelectiveNet’s selection score g</span>, with ✓ if that method answers and ✗ if it refuses. Thresholds were fixed on clean images.</p>
-      <div id="b5v"></div>`;
+      <p class="note">Under each image: <span style="color:var(--sr)">confidence</span> and <span style="color:var(--sn)">SelectiveNet’s selection score g</span>, with ✓ if that method answers and ✗ if it refuses. Thresholds were fixed on clean images. These curves come from our first training run only; a second run ordered the two methods differently under noise (see above), so treat this panel as an illustration, not evidence.</p>`;
     const $ = s => body.querySelector(s);
-    const rule = () => Viz.shiftVerdict(S);
     function draw() {
       const c = S.curves[kind], i = lvl, L = c.levels, strip = S.strips[sid].kinds[kind];
       $("#b5lo").textContent = L[i]; $("#b5l").max = L.length - 1;
@@ -46,7 +44,6 @@ Panels.register("b5", function (el, ctx) {
         g.fillStyle = strip.acc_sr[j] ? C.sr : "#666"; g.fillText((strip.acc_sr[j] ? "✓ " : "✗ ") + "conf " + strip.sr[j].toFixed(2), x, T * sc + 30);
         g.fillStyle = strip.acc_sn[j] ? C.sn : "#666"; g.fillText((strip.acc_sn[j] ? "✓ " : "✗ ") + "g " + strip.g[j].toFixed(1), x, T * sc + 46);
       });
-      $("#b5v").innerHTML = rule();
     }
     body.querySelectorAll("#b5k button").forEach(b => b.onclick = () => { kind = b.dataset.k; lvl = Math.min(lvl, S.curves[kind].levels.length - 1); $("#b5l").value = lvl; draw(); });
     $("#b5l").oninput = e => { lvl = +e.target.value; draw(); };

@@ -261,3 +261,9 @@ body.tabbed section.reveal, body.tabbed section.reveal.in { transform: none !imp
 
 /* "Cats & dogs" focus note sits across the whole card row */
 .focusnote { grid-column: 1 / -1; margin: 0; }
+
+/* ---- extension tab: study tables ---- */
+.study td, .study2 td { vertical-align: top; position: relative; } .study td small, .study2 td small { color: var(--ink2); font-size: 11px; }
+.study td { min-width: 120px; padding-bottom: 12px; } .mb { position: absolute; left: 0; bottom: 4px; height: 3px; border-radius: 2px; opacity: .85; }
+.tried { color: #cfcfcf; max-width: 80ch; padding-left: 20px; } .tried li { margin: 6px 0; }
+#b5s h3 { margin: 26px 0 8px; }
