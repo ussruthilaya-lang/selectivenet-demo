@@ -144,7 +144,7 @@ footer b { color: #fff; }
     <div class="diffs">
       <div><b>40</b>epochs<br><small>+ one 300-epoch check</small></div>
       <div><b>6 conv</b>compact VGG<br><small>paper: VGG-16</small></div>
-      <div><b>1–3 runs</b>per model<br><small>3 at 90% coverage</small></div>
+      <div><b>1–5 runs</b>per model<br><small>5 at 90% coverage</small></div>
       <div><b>7.5–7.8%</b>error, all answered<br><small>paper: 6.79%</small></div>
     </div>
   </section>
@@ -167,7 +167,7 @@ footer b { color: #fff; }
     <div class="finding"><h3>Learning to abstain did not help</h3>
       <p>SelectiveNet makes <span class="num">1.8×</span> the baseline’s mistakes at 80% coverage; no difference detected at 70%.</p></div>
     <div class="finding"><h3>More training doesn’t close the gap</h3>
-      <p>At 300 epochs, 90% coverage: <span class="num">3.36%</span> wrong vs <span class="num">2.29%</span>, +1.07 pts [+0.67, +1.44]. Same direction in all three 40-epoch runs at 90% (+0.48, +0.75, +1.12 pts).</p></div>
+      <p>At 300 epochs, 90% coverage: <span class="num">3.36%</span> wrong vs <span class="num">2.29%</span>, +1.07 pts [+0.67, +1.44]. Same direction in all five 40-epoch runs at 90% (+0.48 to +1.12 pts).</p></div>
     <div class="finding"><h3>The weak part is the selection head g</h3>
       <p>Same SelectiveNet, ranked by its own confidence instead of g: <span class="num">2.46 → 1.33%</span> wrong at 80% coverage, level with the baseline (curve b).</p></div>
     <div class="finding"><h3>Training per coverage doesn’t pay off <span class="tag">exploratory</span></h3>
