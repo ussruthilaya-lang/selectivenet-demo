@@ -2,7 +2,7 @@
  * 1) same coverage, who is wrong less (our measured runs, from the loaded results); 2) five independent comparisons at 90% (data/study.json);
  * 3) the same SelectiveNet scored with g and with its own confidence at 80% (data/study.json). Every number is computed, none typed. */
 Panels.register("b4r", function (el, ctx) {
-  const C = ctx.C, p1 = x => (100 * x).toFixed(1), rows = Viz.compare(ctx).filter(r => [0.7, 0.8, 0.9].includes(r.c));
+  const C = ctx.C, p1 = x => (100 * x).toFixed(2), rows = Viz.compare(ctx).filter(r => [0.7, 0.8, 0.9].includes(r.c));
   const mx = Math.max(...rows.flatMap(r => [r.sr.risk, r.sn.risk]));
   const bars = rows.map(r => `<div class="r-grp"><div class="r-pair">
       <div class="r-b"><b>${p1(r.sr.risk)}</b><i style="height:${(130 * r.sr.risk / mx).toFixed(0)}px;background:${C.sr}"></i></div>

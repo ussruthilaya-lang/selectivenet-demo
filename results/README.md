@@ -16,7 +16,7 @@ Every folder here is one trained model. `meta.json` inside each says who ran it 
 
 **Helper-weight sweep, c=0.8 (Reina):** confidence beats g at every alpha (g risk 2.75 / 2.56 / 2.46 / 2.47 for alpha 1.0 / 0.75 / 0.5 / 0.25; confidence 1.66 / 1.30 / 1.36 / 1.21). Removing the helper raises full-coverage error to 9.21% but does not change the verdict.
 
-**Other checks (Sruthilaya):** the gap does not close at 300 epochs; g does not lack training mistakes to learn from (`diagnose/`); g notices blur and mist better than confidence in 37 of 48 comparisons and this replicated on a second seed (`damage_detection.json`); g does not find wrong labels (AUROC 0.840 vs 0.972 for the loss; `label_noise/`).
+**Other checks (Sruthilaya):** the gap does not close at 300 epochs; g does not lack training mistakes to learn from (`diagnose/`); g separates damaged from clean images better than confidence in 37 of 48 comparisons over all four damage types (blur and mist: all of them; noise and occlusion on clean-trained models: not), and this replicated on a second seed (`damage_detection.json`); g does not find wrong labels (AUROC 0.840 vs 0.972 for the loss; `label_noise/`).
 
 ## Folders
 
