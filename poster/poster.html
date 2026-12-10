@@ -169,10 +169,9 @@ h2 { font-size: 28px; }
       <p>Refused images have <span class="num">~7 pts</span> lower human agreement. SelectiveNet’s extra mistakes are on images humans find easy.</p></div>
     <div class="why"><h3>Why? What we know</h3>
       <ul><li><b>Not f:</b> the classifier is fine.</li>
-      <li><b>Not</b> training length, seeds, or the auxiliary loss: each tested.</li>
-      <li><b>Not</b> a lack of training mistakes for g.</li>
-      <li><b>g ranks mistakes worse</b> than the classifier’s own confidence.</li></ul>
-      <p class="open">Open question: why is a learned score worse than a free one?</p></div>
+      <li><b>Not</b> training length, seeds, helper loss, or too few training mistakes.</li>
+      <li><b>g sits near 1</b> for 44–63% of images, so it ranks poorly (AUROC 0.83 vs 0.93).</li></ul>
+      <p class="open">Fits where a human can take over (triage, forms).</p></div>
   </section>
 </main>
 
