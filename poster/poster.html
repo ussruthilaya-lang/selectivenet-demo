@@ -144,7 +144,7 @@ h2 { font-size: 28px; }
       <tr><td>Beats confidence at every coverage</td><td>Matched coverage 70 / 80 / 90%</td><td class="no">✗ no</td></tr>
       <tr><td>Model trained for c is best at c</td><td>Every model at every coverage</td><td class="no">✗ no</td></tr>
       <tr><td>Auxiliary loss is essential</td><td>Vary its weight α</td><td class="part">◐ partly</td></tr>
-      <tr><td><i>Not studied</i></td><td>Does the score notice damaged images?</td><td class="new">+ new</td></tr>
+      <tr><td><i>Not studied</i></td><td>Damaged images; what humans find hard</td><td class="new">+ new</td></tr>
     </table>
     <p class="units">Our setup: 6-conv network, 40 epochs plus one 300-epoch run, 1–5 runs per model (paper: VGG-16).</p>
   </section>
@@ -176,9 +176,10 @@ h2 { font-size: 28px; }
       <p>Rank the same model by its own confidence instead of g: <span class="num">2.46 → 1.33%</span> wrong at 80%, level with the baseline (curve b).</p></div>
     <div class="finding blue"><h3>Where g does help: damaged images</h3>
       <p>Spots blur and mist better than confidence: <span class="num">8 of 8</span> comparisons, replicated.</p></div>
+    <div class="finding blue"><h3>Both refuse what humans find hard</h3>
+      <p>Human agreement: <span class="num">96.7%</span> answered vs <span class="num">89.5%</span> refused (80%).</p></div>
     <div class="why"><h3>Why? What we know</h3>
-      <ul><li><b>Not f:</b> the classifier is fine.</li>
-      <li><b>Not</b> training length, seeds, helper loss, or too few training mistakes.</li>
+      <ul><li><b>Not</b> f, training length, seeds, helper loss, or too few training mistakes.</li>
       <li><b>g sits near 1</b> for 44–63% of images, so it ranks poorly (AUROC 0.83 vs 0.93).</li></ul>
       <p class="open">Fits where a human can take over (triage, forms).</p></div>
   </section>

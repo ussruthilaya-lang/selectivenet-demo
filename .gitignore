@@ -18,3 +18,4 @@ handoff.zip
 /checkpoints/*_corr*.pt
 /checkpoints/*_noaux*.pt
 /logs/
+results/cifar10h-probs.npy
