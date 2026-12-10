@@ -5,6 +5,8 @@ Per-item status for the whole project is in [PLAN.md](PLAN.md); this file is onl
 
 ## 1. Paper (Overleaf)
 
+**Paper is due Monday (2026-12-14). Do these edits before then.** Still to change in Overleaf: abstract ("todo"), Section 5.1 variation paragraph, Section 5.4 (whole), Table 7, Discussion, Limitations, author block/emails, Feng et al. reference, links. Also soften two sentences: 5.2 "g imitates the confidence of f from few failures" and the end of 5.3 (vehicle classes / starvation).
+
 Text to paste is in [`report/overleaf_sections.tex`](report/overleaf_sections.tex). Every number in it comes from `results/`.
 
 **Paste in**
