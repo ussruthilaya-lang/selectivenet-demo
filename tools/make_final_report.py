@@ -41,6 +41,17 @@ def auroc(score, err):
     return float((ranks[~err].sum() - n_ok * (n_ok + 1) / 2) / (n_ok * n_bad))
 
 
+def replication_line(dd):
+    """Pre-registered check (STUDY_PROTOCOL.md, round 2, A): seed-2 clean-trained SelectiveNet, g better for blur and mist at both levels."""
+    r = dd.get("selectivenet_c0.9_s2")
+    if r is None:
+        return "Replication with a second seed (pre-registered) has not been run yet. "
+    cells = [r[f"{k}/{lv}"] for k in ("blur", "mist") for lv in ("middle", "strongest")]
+    ok = sum(c["diff_ci"][0] > 0 for c in cells)
+    return (f"Replication (pre-registered): on a second seed, g is better than confidence for blur and mist in {ok} of 4 comparisons; "
+            f"{'this replicates' if ok == 4 else 'this does NOT replicate by the criterion we set in advance'}. ")
+
+
 L = []
 add = L.append
 
@@ -135,6 +146,7 @@ if sn_diag:
         worst, best = max(gaps, key=gaps.get), min(gaps, key=gaps.get)
         add(f"\nIf starvation were the cause, a model with no training mistakes would have the largest gap. The largest gap is {worst} (training error {pct(sn_diag[worst]['train']['error'])}); "
             f"the smallest is {best} (training error {pct(sn_diag[best]['train']['error'])}). "
+            + " ".join(f"The model with no training mistakes ({k}) has a gap of {gaps[k]:.3f}, against {min(gaps.values()):.3f} to {max(gaps.values()):.3f} across all models." for k in zero) + " "
             "g is a second model learning to predict where the classifier errs, a quantity the classifier's own confidence already reads off directly.\n")
     else:
         add("\n(Too few models in `results/diagnose/` to draw a conclusion: copy the cluster results back and rerun this script.)\n")
@@ -159,6 +171,72 @@ add(f"\nOn clean-trained models neither score is a safe guard under damage: both
     f"Which score answers more is not stable: for noise at level {n['level']}, the first run had SelectiveNet answering {pct(n['first_run']['SN'], 0)} against confidence {pct(n['first_run']['SR'], 0)}, and the second run had {pct(n['second_run']['SN'], 0)} against {pct(n['second_run']['SR'], 0)}. We make no claim about an ordering.\n")
 rs = study["rescue"]
 add(f"A rule that combines both scores (answer if SelectiveNet declines but the baseline is confident and agrees on the class) beat confidence alone in {rs['beats_sr']} of {rs['n']} conditions and SelectiveNet alone in {rs['beats_sn']} of {rs['n']}. That is not consistent enough to claim.\n")
+
+dd_path = R / "damage_detection.json"
+if dd_path.exists():
+    dd = json.loads(dd_path.read_text())
+    cmp_ = [v for r in dd.values() for v in r.values()]
+    n_g = sum(v["diff_ci"][0] > 0 for v in cmp_); n_s = sum(v["diff_ci"][1] < 0 for v in cmp_)
+    add("## 5b What g is good for: noticing damaged images (exploratory)\n")
+    add("*We found this while looking at the data; it was not planned in `STUDY_PROTOCOL.md`, so treat it as a lead, not a confirmed result.*\n")
+    add("g does not predict mistakes better than confidence (Section 4). A different question is whether it can tell an image from its damaged copy. "
+        "For each SelectiveNet we compared each clean test image with the same image blurred, noised, occluded or misted, scoring with g and with the same model's confidence. "
+        "AUROC is the chance that the clean image scores higher (1.0 perfect). \"Flagged\" is the share of damaged images caught when the threshold is set to flag only 5% of clean ones. Strongest damage level.\n")
+    add("| Model | Damage | AUROC g | AUROC confidence | Flagged by g | Flagged by confidence |")
+    add("|---|---|---|---|---|---|")
+    for tag, r in dd.items():
+        for kind in ("blur", "mist", "noise"):
+            v = r[f"{kind}/strongest"]
+            add(f"| {tag} | {kind} | {v['auroc_g']:.3f} | {v['auroc_sr']:.3f} | {pct(v['tpr5_g'], 0)} | {pct(v['tpr5_sr'], 0)} |")
+    add(f"\nOver {len(cmp_)} comparisons ({len(dd)} models x 4 damage types x 2 levels), g was better in {n_g} (95% interval of the AUROC difference above zero), confidence in {n_s}, and {len(cmp_) - n_g - n_s} were unclear. "
+        + replication_line(dd) +
+        "Confidence won only for noise and occlusion on models trained on clean images. g won for blur and mist on every model, including mist, which no model saw in training, and for every damage type on the corruption-trained model. "
+        "Caveats: the intervals resample test images only, so they do not include training variation, and each setting has one trained model. "
+        "A possible reason is that g reads the shared features, while confidence reads only the class output; we have not tested that.\n")
+
+lg = R / "lowest_g.json"
+ln_scores, ln_sum = R / "label_noise" / "scores.json", R / "label_noise" / "summary.json"
+if lg.exists() or ln_scores.exists():
+    add("## 5c Using g before training a classifier (exploratory)\n")
+    add("SelectiveNet's loss already weights each training image by g, so g can be read as \"how willing is the model to commit to this training image\". "
+        "That suggests using it to find hard or wrongly labelled images before training a plain classifier.\n")
+if lg.exists():
+    d = json.loads(lg.read_text())
+    add(f"**What g refuses.** In the {d['tag']} model, {pct(d['train_error'])} of training images are misclassified overall, "
+        f"but {pct(d['lowest_100']['error'], 0)} of the 100 lowest-g images and {pct(d['lowest_500']['error'], 0)} of the 500 lowest are. "
+        f"Of the 100 lowest, {d['lowest_100_true_classes']['cat']} are cats and {d['lowest_100_true_classes']['dog']} are dogs. "
+        "The figure below shows the 40 lowest: mostly cats and dogs in unusual poses, crops or lighting, a few that are hard to name even for a person. "
+        "We did not find an obvious pattern of wrong labels. The overlap with the lowest-confidence images is only "
+        f"{pct(d['lowest_100']['overlap_with_lowest_confidence'], 0)} at the bottom 100 and {pct(d['lowest_4500']['overlap_with_lowest_confidence'], 0)} at the bottom 4,500, so g and confidence do not pick the same hardest images.\n")
+    add("![The 40 training images with the lowest g](figures/lowest_g.png)\n")
+if ln_scores.exists():
+    sc = json.loads(ln_scores.read_text())
+    a = sc["auroc"]; gd = sc["g_minus_baseline_loss"]
+    add(f"**Can g find wrong labels? (pre-registered, `STUDY_PROTOCOL.md`)** We flipped {pct(sc['flipped_share'], 0)} of the training labels at random and trained a baseline and a SelectiveNet on them. "
+        "AUROC is the chance that a correctly labelled image looks more trustworthy than a flipped one (1.0 perfect, 0.5 chance).\n")
+    add("| Signal for \"this label is wrong\" | AUROC | Dropped images that were really flipped |")
+    add("|---|---|---|")
+    add(f"| g (SelectiveNet) | {a['g']:.3f} | {pct(sc['dropped_that_were_flipped']['g'], 0)} |")
+    add(f"| Baseline's loss on the given label | {a['baseline_loss']:.3f} | {pct(sc['dropped_that_were_flipped']['loss'], 0)} |")
+    add(f"| SelectiveNet's loss on the given label | {a['selectivenet_loss']:.3f} | n/a |")
+    add(f"| Random | 0.500 | {pct(sc['dropped_that_were_flipped']['rand'], 0)} |")
+    add(f"\ng minus the baseline's loss: {gd['diff']:+.3f} AUROC [95% CI {gd['ci'][0]:+.3f}, {gd['ci'][1]:+.3f}]. "
+        f"{'g is useful for this by our criterion (better, interval above zero).' if gd['ci'][0] > 0 else 'g is NOT better than the baseline loss by our criterion.'}\n")
+if ln_sum.exists():
+    sm = json.loads(ln_sum.read_text())
+    add("Retraining a baseline after dropping the 10% most suspect images (test error; 95% interval of the paired difference, g filter minus the row):\n")
+    add("| Training set | Test error | g filter minus this row |")
+    add("|---|---|---|")
+    for k, v in sm["test_error"].items():
+        gm = sm.get("g_minus", {}).get(k)
+        add(f"| {k} | {pct(v)} | {(pts(gm['diff']) + ' [' + pts(gm['ci'][0]) + ', ' + pts(gm['ci'][1]) + ']') if gm else ''} |")
+    gm = sm.get("g_minus", {})
+    useful = all(k in gm and gm[k]["ci"][1] < 0 for k in ("drop 10% by baseline loss", "drop 10% at random"))
+    add(f"\n{'The g filter is useful by our criterion (lower test error than both the loss filter and the random drop, intervals excluding zero).' if useful else 'The g filter is NOT useful by our criterion (it must beat both the loss filter and the random drop, with intervals excluding zero).'}\n")
+elif ln_scores.exists():
+    add("The retraining step has not finished yet.\n")
+elif lg.exists():
+    add("The label-noise test (pre-registered) has not been run yet.\n")
 
 add("## 6 What we claim, and what we do not\n")
 add("**We claim:** on CIFAR-10 with our backbone, SelectiveNet's learned selector ranks mistakes worse than the classifier's own confidence. "

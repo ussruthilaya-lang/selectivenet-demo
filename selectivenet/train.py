@@ -75,6 +75,9 @@ def main():
     p.add_argument("--seed", type=int, default=SEED, help="training seed; a non-default seed gets a _s<seed> tag so it never overwrites the main run")
     p.add_argument("--augment", choices=["none", "corrupt"], default="none",
                    help="'corrupt': train on noise/blur/occlusion-corrupted images (tag gets _corr); mist is never used in training")
+    p.add_argument("--label-noise", type=float, default=0.0, help="flip this share of the training labels (tag gets _ln<percent>)")
+    p.add_argument("--drop-file", default=None, help=".npy of training indices to leave out (label-noise experiment)")
+    p.add_argument("--drop-name", default="", help="short name for the drop rule, e.g. g / loss / rand (tag gets _drop<name>)")
     p.add_argument("--force", action="store_true", help="retrain even if a checkpoint exists")
     args = p.parse_args()
 
@@ -84,7 +87,11 @@ def main():
         p.error("--alpha only applies to selectivenet")
     if not 0.0 <= args.alpha <= 1.0:
         p.error("--alpha must be between 0 and 1")
-    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), (f"ep{args.epochs}", args.epochs != EPOCHS)) if on)   # e.g. selectivenet_c0.9_ep300_s1
+    if args.drop_file and not args.drop_name:
+        p.error("--drop-file needs --drop-name")
+    variant = "_".join(v for v, on in (("corr", args.augment == "corrupt"), (f"ep{args.epochs}", args.epochs != EPOCHS),
+                                       (f"ln{round(100 * args.label_noise)}", args.label_noise > 0),
+                                       (f"drop{args.drop_name}", bool(args.drop_file))) if on)   # e.g. selectivenet_c0.9_ep300_s1
     tag = tag_for(args.model, args.coverage, variant=variant, seed=args.seed, alpha=args.alpha if args.model == "selectivenet" else None)
 
     device = get_device()
@@ -93,7 +100,8 @@ def main():
     np.random.seed(args.seed)
 
     train_loader, val_loader, test_loader, _ = load_cifar10(
-        num_workers=args.num_workers, train_subset=args.train_subset, pin_memory=device.type == "cuda")
+        num_workers=args.num_workers, train_subset=args.train_subset, pin_memory=device.type == "cuda",
+        label_noise=args.label_noise, drop_idx=np.load(args.drop_file) if args.drop_file else None)
 
     if args.model == "baseline":
         model, loss_fn = StandardClassifier(), compute_standard_loss
@@ -120,6 +128,7 @@ def main():
     test = collect_outputs(model, test_loader, device)
     meta = {"tag": tag, "model": args.model, "coverage": args.coverage, "epochs": args.epochs,
             "seed": args.seed, "lambda": LAMBDA, "augment": args.augment,
+            "label_noise": args.label_noise, "drop_file": args.drop_file,
             "alpha": args.alpha if args.model == "selectivenet" else None, "trainer": args.trainer,
             "device": str(device), "train_minutes": round(minutes, 1),
             "train_subset": args.train_subset, "full_coverage_test_error": float(test["err"].mean())}

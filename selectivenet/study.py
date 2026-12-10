@@ -36,6 +36,7 @@ def discover_tags(results_dir=RESULTS_DIR, ckpt_dir=CKPT_DIR):
     one arm would blur the averages."""
     return sorted(p.stem for p in Path(ckpt_dir).glob("*.pt")
                   if (p.stem.startswith("baseline") or p.stem.startswith("selectivenet_c0.9"))
+                  and "_ln" not in p.stem                       # label-noise experiment models have their own analysis
                   and (Path(results_dir) / p.stem / "val.npz").exists())
 
 

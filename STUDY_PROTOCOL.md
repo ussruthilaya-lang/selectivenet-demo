@@ -29,3 +29,29 @@ Corruptions: noise, blur, occlusion (seen by corruption-trained models) and mist
 
 **Not claimed.** Nothing about real driving or medical data. One or two seeds cannot show small differences; we state the spread. No new method
 (for example CLIP) is added in this round.
+
+---
+
+# Addendum: round 2 (written before these runs; the first round's results were already known)
+
+Round 1 found that g ranks mistakes worse than confidence. Looking at that data showed one lead (g notices damaged images better than confidence) and suggested one new use (g as a filter for bad training labels). Round 2 tests both. Nothing is tuned; we report whichever way each goes.
+
+**A. Does the damage-detection lead replicate?** (exploratory in round 1; seed 1 only)
+New models: seed 2, clean-trained and corruption-trained, baseline and SelectiveNet (c = 0.9, 40 epochs).
+Measure: `python -m selectivenet.damage_detection` (AUROC of g minus AUROC of the same model's confidence, 95% bootstrap over images).
+Replicates if, for the seed-2 clean-trained SelectiveNet, g is better (interval above zero) for blur and mist at both levels (4 of 4).
+If not, we remove Section 5b from the report and say it did not replicate.
+
+**B. What do the lowest-g training images look like?** Descriptive only, no verdict. `python -m selectivenet.lowest_g`.
+
+**C. Can g find wrong training labels?**
+Setup: flip 10% of the 45,000 training labels to a different class, uniformly at random (noise seed fixed, flipped indices known).
+Train one baseline and one SelectiveNet (c = 0.9, seed 1, 40 epochs) on the noisy labels.
+Score every training image (no augmentation) with: g (low means suspect), the SelectiveNet's loss on its given label, and the baseline's loss on its given label (high means suspect).
+- *C1 detection.* AUROC for finding the flipped labels. g is useful for this only if its AUROC exceeds the baseline loss's AUROC and the 95% bootstrap interval (over training images) of the difference is above zero.
+- *C2 retraining.* Drop the 4,500 (10%) most suspect images by g, by baseline loss, and at random; train a new baseline on each remaining set (noisy labels kept). Compare test error.
+  The g filter is useful only if its test error is lower than both the loss filter and the random drop, each with a paired 95% bootstrap interval over test images that excludes zero.
+- We also report the unfiltered noisy-label baseline and the clean-label baseline (`baseline_s1`) for reference.
+If g fails, we say so and do not try other noise rates, epochs or filter sizes.
+
+**Not claimed.** Random label flips are easier to find than real label errors. One seed per setting.

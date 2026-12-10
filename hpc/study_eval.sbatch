@@ -5,7 +5,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
-#SBATCH --time=01:00:00
+#SBATCH --time=02:00:00
 #SBATCH --output=logs/study_%j.out
 # #SBATCH --account=<course account>   # CHECK
 
@@ -15,3 +15,4 @@ source hpc/env.sh
 python -m selectivenet.study
 python -m selectivenet.study_analysis
 python -m selectivenet.seed_check
+python -m selectivenet.damage_detection

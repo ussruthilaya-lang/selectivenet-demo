@@ -11,6 +11,7 @@ MEAN = (0.4914, 0.4822, 0.4465)
 STD = (0.2470, 0.2435, 0.2616)
 
 SEED = 42                # training seed (same for everyone)
+NOISE_SEED = 1234        # which training labels get flipped in the label-noise experiment (fixed, so everyone flips the same ones)
 SPLIT_SEED = 0           # fixed train/calibration split -> MUST be identical for all teammates
 VAL_SIZE = 5000          # calibration images (labels never used for thresholds)
 EPOCHS = 40              # the paper uses 300; we use far fewer

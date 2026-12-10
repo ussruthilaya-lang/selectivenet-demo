@@ -57,8 +57,12 @@ Confidence beats g at every α. The helper does help the classifier (error rises
 | Model | Training error | g, train | g, test | Confidence, test | Gap (confidence − g) |
 |---|---|---|---|---|---|
 | selectivenet_c0.8 | 0.88% | 0.965 | 0.886 | 0.929 | 0.043 |
+| selectivenet_c0.9_corr_s1 | 3.06% | 0.887 | 0.845 | 0.922 | 0.077 |
+| selectivenet_c0.9_ep300_s1 | 0.00% | n/a | 0.886 | 0.931 | 0.044 |
+| selectivenet_c0.9_noaux_s1 | 2.16% | 0.970 | 0.878 | 0.928 | 0.050 |
+| selectivenet_c0.9_s1 | 0.66% | 0.955 | 0.863 | 0.925 | 0.062 |
 
-(Too few models in `results/diagnose/` to draw a conclusion: copy the cluster results back and rerun this script.)
+If starvation were the cause, a model with no training mistakes would have the largest gap. The largest gap is selectivenet_c0.9_corr_s1 (training error 3.06%); the smallest is selectivenet_c0.8 (training error 0.88%). The model with no training mistakes (selectivenet_c0.9_ep300_s1) has a gap of 0.044, against 0.043 to 0.077 across all models. g is a second model learning to predict where the classifier errs, a quantity the classifier's own confidence already reads off directly.
 
 We also checked for ties at g close to 1 (ranking by the raw logit gives the same AUROC) and for errors concentrated on cat/dog confusions (they are not: g is worse than confidence on both groups). The loss, the g head and the training recipe match the paper's description.
 
@@ -80,6 +84,39 @@ We blurred, added noise to, occluded, or fogged ("mist", never seen in training)
 On clean-trained models neither score is a safe guard under damage: both answer many damaged images and are wrong on a large share of them. Training on corrupted images fixes most of that, for both scores. Which score answers more is not stable: for noise at level 0.2, the first run had SelectiveNet answering 98% against confidence 58%, and the second run had 62% against 88%. We make no claim about an ordering.
 
 A rule that combines both scores (answer if SelectiveNet declines but the baseline is confident and agrees on the class) beat confidence alone in 10 of 40 conditions and SelectiveNet alone in 36 of 40. That is not consistent enough to claim.
+
+## 5b What g is good for: noticing damaged images (exploratory)
+
+*We found this while looking at the data; it was not planned in `STUDY_PROTOCOL.md`, so treat it as a lead, not a confirmed result.*
+
+g does not predict mistakes better than confidence (Section 4). A different question is whether it can tell an image from its damaged copy. For each SelectiveNet we compared each clean test image with the same image blurred, noised, occluded or misted, scoring with g and with the same model's confidence. AUROC is the chance that the clean image scores higher (1.0 perfect). "Flagged" is the share of damaged images caught when the threshold is set to flag only 5% of clean ones. Strongest damage level.
+
+| Model | Damage | AUROC g | AUROC confidence | Flagged by g | Flagged by confidence |
+|---|---|---|---|---|---|
+| selectivenet_c0.9_corr_s1 | blur | 0.886 | 0.817 | 54% | 28% |
+| selectivenet_c0.9_corr_s1 | mist | 0.915 | 0.867 | 57% | 38% |
+| selectivenet_c0.9_corr_s1 | noise | 0.876 | 0.799 | 53% | 26% |
+| selectivenet_c0.9_ep300_s1 | blur | 0.976 | 0.964 | 90% | 73% |
+| selectivenet_c0.9_ep300_s1 | mist | 0.993 | 0.968 | 99% | 77% |
+| selectivenet_c0.9_ep300_s1 | noise | 0.716 | 0.689 | 0% | 1% |
+| selectivenet_c0.9_noaux_s1 | blur | 0.980 | 0.963 | 98% | 70% |
+| selectivenet_c0.9_noaux_s1 | mist | 0.984 | 0.975 | 100% | 91% |
+| selectivenet_c0.9_noaux_s1 | noise | 0.866 | 0.842 | 8% | 14% |
+| selectivenet_c0.9_s1 | blur | 0.968 | 0.933 | 82% | 43% |
+| selectivenet_c0.9_s1 | mist | 0.986 | 0.950 | 99% | 55% |
+| selectivenet_c0.9_s1 | noise | 0.873 | 0.910 | 6% | 30% |
+
+Over 32 comparisons (4 models x 4 damage types x 2 levels), g was better in 25 (95% interval of the AUROC difference above zero), confidence in 6, and 1 were unclear. Replication with a second seed (pre-registered) has not been run yet. Confidence won only for noise and occlusion on models trained on clean images. g won for blur and mist on every model, including mist, which no model saw in training, and for every damage type on the corruption-trained model. Caveats: the intervals resample test images only, so they do not include training variation, and each setting has one trained model. A possible reason is that g reads the shared features, while confidence reads only the class output; we have not tested that.
+
+## 5c Using g before training a classifier (exploratory)
+
+SelectiveNet's loss already weights each training image by g, so g can be read as "how willing is the model to commit to this training image". That suggests using it to find hard or wrongly labelled images before training a plain classifier.
+
+**What g refuses.** In the selectivenet_c0.8 model, 0.88% of training images are misclassified overall, but 32% of the 100 lowest-g images and 27% of the 500 lowest are. Of the 100 lowest, 54 are cats and 25 are dogs. The figure below shows the 40 lowest: mostly cats and dogs in unusual poses, crops or lighting, a few that are hard to name even for a person. We did not find an obvious pattern of wrong labels. The overlap with the lowest-confidence images is only 15% at the bottom 100 and 79% at the bottom 4,500, so g and confidence do not pick the same hardest images.
+
+![The 40 training images with the lowest g](figures/lowest_g.png)
+
+The label-noise test (pre-registered) has not been run yet.
 
 ## 6 What we claim, and what we do not
 

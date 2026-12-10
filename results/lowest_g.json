@@ -1,0 +1,29 @@
+{
+ "tag": "selectivenet_c0.8",
+ "train_images": 45000,
+ "train_error": 0.008755555555555556,
+ "lowest_100": {
+  "error": 0.32,
+  "overlap_with_lowest_confidence": 0.15
+ },
+ "lowest_500": {
+  "error": 0.268,
+  "overlap_with_lowest_confidence": 0.426
+ },
+ "lowest_4500": {
+  "error": 0.08088888888888889,
+  "overlap_with_lowest_confidence": 0.7904444444444444
+ },
+ "lowest_100_true_classes": {
+  "plane": 0,
+  "car": 0,
+  "bird": 11,
+  "cat": 54,
+  "deer": 2,
+  "dog": 25,
+  "frog": 3,
+  "horse": 2,
+  "ship": 2,
+  "truck": 1
+ }
+}
