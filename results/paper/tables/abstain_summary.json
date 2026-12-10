@@ -1,0 +1,363 @@
+{
+ "n_annotators": [
+  47,
+  63,
+  51.1
+ ],
+ "mean_agreement": 0.9523460386492748,
+ "n_ambiguous": 122,
+ "by_coverage": {
+  "0.7": {
+   "Baseline": {
+    "coverage": 0.7015,
+    "a_answered": 0.9719379748344451,
+    "a_rejected": 0.9063033477484478,
+    "gap": 0.06563462708599732,
+    "gap_ci": [
+     0.060171735817346535,
+     0.07066538779838284
+    ],
+    "ambiguous_rejected": 0.7868852459016393,
+    "ambiguous_rejected_n": 96
+   },
+   "SelectiveNet": {
+    "coverage": 0.6987,
+    "a_answered": 0.9719406833221045,
+    "a_rejected": 0.9069070136479274,
+    "gap": 0.06503366967417712,
+    "gap_ci": [
+     0.059811721607965676,
+     0.06985668821792947
+    ],
+    "ambiguous_rejected": 0.819672131147541,
+    "ambiguous_rejected_n": 100
+   },
+   "diff_sn_minus_base": {
+    "gap": -0.0006009574118202021,
+    "ci": [
+     -0.004578654677183045,
+     0.00324786267773115
+    ]
+   },
+   "exploratory": {
+    "Baseline": {
+     "answered_errors": 44,
+     "answered_errors_a": 0.7913130080805608,
+     "answered_errors_easy": 22
+    },
+    "SelectiveNet": {
+     "answered_errors": 58,
+     "answered_errors_a": 0.7656785501110636,
+     "answered_errors_easy": 24
+    },
+    "SelectiveNet_fconf": {
+     "answered_errors": 33,
+     "answered_errors_a": 0.7427775499681175,
+     "answered_errors_easy": 13
+    },
+    "answered_by_g_only": {
+     "n": 294,
+     "error": 0.11904761904761904,
+     "a": 0.926117980414881
+    },
+    "answered_by_fconf_only": {
+     "n": 307,
+     "error": 0.03257328990228013,
+     "a": 0.936765585514805
+    }
+   }
+  },
+  "0.8": {
+   "Baseline": {
+    "coverage": 0.7986,
+    "a_answered": 0.9666945290653497,
+    "a_rejected": 0.8954507832059918,
+    "gap": 0.07124374585935778,
+    "gap_ci": [
+     0.06409034727131348,
+     0.07742373364990934
+    ],
+    "ambiguous_rejected": 0.6229508196721312,
+    "ambiguous_rejected_n": 76
+   },
+   "SelectiveNet": {
+    "coverage": 0.8008,
+    "a_answered": 0.9665284832790053,
+    "a_rejected": 0.8953314720855796,
+    "gap": 0.0711970111934257,
+    "gap_ci": [
+     0.06453118739188093,
+     0.07782867545844578
+    ],
+    "ambiguous_rejected": 0.639344262295082,
+    "ambiguous_rejected_n": 78
+   },
+   "diff_sn_minus_base": {
+    "gap": -4.673466593207998e-05,
+    "ci": [
+     -0.006116368972643555,
+     0.006259387429117621
+    ]
+   },
+   "exploratory": {
+    "Baseline": {
+     "answered_errors": 109,
+     "answered_errors_a": 0.7995441451658439,
+     "answered_errors_easy": 55
+    },
+    "SelectiveNet": {
+     "answered_errors": 197,
+     "answered_errors_a": 0.8368561372248503,
+     "answered_errors_easy": 111
+    },
+    "SelectiveNet_fconf": {
+     "answered_errors": 107,
+     "answered_errors_a": 0.8047193193955742,
+     "answered_errors_easy": 56
+    },
+    "answered_by_g_only": {
+     "n": 374,
+     "error": 0.3048128342245989,
+     "a": 0.9161499736995407
+    },
+    "answered_by_fconf_only": {
+     "n": 426,
+     "error": 0.056338028169014086,
+     "a": 0.9243294218785948
+    }
+   }
+  },
+  "0.9": {
+   "Baseline": {
+    "coverage": 0.8918,
+    "a_answered": 0.9600359385064529,
+    "a_rejected": 0.8889647753162703,
+    "gap": 0.07107116319018236,
+    "gap_ci": [
+     0.06208840204506442,
+     0.0798842744066469
+    ],
+    "ambiguous_rejected": 0.3442622950819672,
+    "ambiguous_rejected_n": 42
+   },
+   "SelectiveNet": {
+    "coverage": 0.8986,
+    "a_answered": 0.9599014336733422,
+    "a_rejected": 0.8853906346194238,
+    "gap": 0.07451079905391844,
+    "gap_ci": [
+     0.06480506626060599,
+     0.08544388101009885
+    ],
+    "ambiguous_rejected": 0.39344262295081966,
+    "ambiguous_rejected_n": 48
+   },
+   "diff_sn_minus_base": {
+    "gap": 0.003439635863736079,
+    "ci": [
+     -0.006621910937973271,
+     0.014093824331848559
+    ]
+   },
+   "exploratory": {
+    "Baseline": {
+     "answered_errors": 293,
+     "answered_errors_a": 0.8361908668834853,
+     "answered_errors_easy": 165
+    },
+    "SelectiveNet": {
+     "answered_errors": 378,
+     "answered_errors_a": 0.8574290816997501,
+     "answered_errors_easy": 232
+    },
+    "SelectiveNet_fconf": {
+     "answered_errors": 288,
+     "answered_errors_a": 0.8327779814368403,
+     "answered_errors_easy": 163
+    },
+    "answered_by_g_only": {
+     "n": 429,
+     "error": 0.37995337995337997,
+     "a": 0.8981309404079421
+    },
+    "answered_by_fconf_only": {
+     "n": 399,
+     "error": 0.18295739348370926,
+     "a": 0.8942928569248506
+    }
+   }
+  }
+ },
+ "by_class_c0.8": {
+  "airplane": {
+   "agreement": 0.9519574366757019,
+   "rejected_baseline": 0.245,
+   "rejected_sn": 0.173,
+   "rejected_sn_fconf": 0.184
+  },
+  "automobile": {
+   "agreement": 0.9720164181850682,
+   "rejected_baseline": 0.094,
+   "rejected_sn": 0.063,
+   "rejected_sn_fconf": 0.11
+  },
+  "bird": {
+   "agreement": 0.9481135372755433,
+   "rejected_baseline": 0.24,
+   "rejected_sn": 0.275,
+   "rejected_sn_fconf": 0.235
+  },
+  "cat": {
+   "agreement": 0.9150217676079628,
+   "rejected_baseline": 0.4,
+   "rejected_sn": 0.471,
+   "rejected_sn_fconf": 0.4
+  },
+  "deer": {
+   "agreement": 0.904978719019907,
+   "rejected_baseline": 0.197,
+   "rejected_sn": 0.2,
+   "rejected_sn_fconf": 0.189
+  },
+  "dog": {
+   "agreement": 0.9493873541812466,
+   "rejected_baseline": 0.262,
+   "rejected_sn": 0.325,
+   "rejected_sn_fconf": 0.28
+  },
+  "frog": {
+   "agreement": 0.9618351112861774,
+   "rejected_baseline": 0.151,
+   "rejected_sn": 0.129,
+   "rejected_sn_fconf": 0.12
+  },
+  "horse": {
+   "agreement": 0.9794448915405143,
+   "rejected_baseline": 0.177,
+   "rejected_sn": 0.2,
+   "rejected_sn_fconf": 0.185
+  },
+  "ship": {
+   "agreement": 0.9729876451513779,
+   "rejected_baseline": 0.12,
+   "rejected_sn": 0.084,
+   "rejected_sn_fconf": 0.111
+  },
+  "truck": {
+   "agreement": 0.9677175055692501,
+   "rejected_baseline": 0.128,
+   "rejected_sn": 0.072,
+   "rejected_sn_fconf": 0.126
+  }
+ },
+ "by_predicted_class_c0.8": {
+  "airplane": {
+   "answered_errors_g": 32,
+   "answered_errors_fconf": 13,
+   "auroc_g": 0.8527172711868569,
+   "auroc_fconf": 0.9146754745708603
+  },
+  "automobile": {
+   "answered_errors_g": 29,
+   "answered_errors_fconf": 8,
+   "auroc_g": 0.8454807865776655,
+   "auroc_fconf": 0.9621369294605809
+  },
+  "bird": {
+   "answered_errors_g": 16,
+   "answered_errors_fconf": 12,
+   "auroc_g": 0.8850316414826295,
+   "auroc_fconf": 0.9297559085625726
+  },
+  "cat": {
+   "answered_errors_g": 9,
+   "answered_errors_fconf": 10,
+   "auroc_g": 0.8553194378437097,
+   "auroc_fconf": 0.8698231380270215
+  },
+  "deer": {
+   "answered_errors_g": 18,
+   "answered_errors_fconf": 15,
+   "auroc_g": 0.8945879317392194,
+   "auroc_fconf": 0.9183399754751687
+  },
+  "dog": {
+   "answered_errors_g": 20,
+   "answered_errors_fconf": 15,
+   "auroc_g": 0.8761262871853547,
+   "auroc_fconf": 0.9103082093821511
+  },
+  "frog": {
+   "answered_errors_g": 19,
+   "answered_errors_fconf": 16,
+   "auroc_g": 0.8974306757628212,
+   "auroc_fconf": 0.9212571700098429
+  },
+  "horse": {
+   "answered_errors_g": 3,
+   "answered_errors_fconf": 2,
+   "auroc_g": 0.9494770518026332,
+   "auroc_fconf": 0.961880152577827
+  },
+  "ship": {
+   "answered_errors_g": 22,
+   "answered_errors_fconf": 8,
+   "auroc_g": 0.8897033158813263,
+   "auroc_fconf": 0.9550275204725467
+  },
+  "truck": {
+   "answered_errors_g": 29,
+   "answered_errors_fconf": 8,
+   "auroc_g": 0.8606377469234753,
+   "auroc_fconf": 0.9385928136328886
+  }
+ },
+ "examples_c0.8": {
+  "Baseline": {
+   "highest": [
+    7273,
+    8747,
+    4323,
+    1148,
+    9952,
+    1775,
+    1665,
+    559
+   ],
+   "lowest": [
+    4750,
+    464,
+    1804,
+    3416,
+    1284,
+    531,
+    8633,
+    6997
+   ],
+   "n_tied_lowest": 1
+  },
+  "SelectiveNet ($g$)": {
+   "highest": [
+    7273,
+    9952,
+    4787,
+    9592,
+    8474,
+    1362,
+    1999,
+    2025
+   ],
+   "lowest": [
+    58,
+    70,
+    145,
+    221,
+    275,
+    277,
+    323,
+    355
+   ],
+   "n_tied_lowest": 136
+  }
+ }
+}
