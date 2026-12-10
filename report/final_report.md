@@ -7,7 +7,7 @@ CS7150 Team 11 · Sruthilaya, Reina, Divya
 
 ## Summary
 
-A classifier that can say "I don't know" answers only the images it is sure about, so its mistakes among the answered images drop. SelectiveNet (Geifman & El-Yaniv, ICML 2019) trains a separate selection head, *g*, to decide which images to answer. We compared it with the simplest alternative, the classifier's own confidence (Softmax Response, SR), on CIFAR-10 at the same share of images answered. **In every comparison SelectiveNet was worse than the confidence score: 6 comparisons, all with 95% intervals that exclude zero.** We then tested the likely reasons (training length, the helper head, seed, training on corrupted images) and looked inside the selector. None of them closes the gap. We report this as a result, and we did not tune until SelectiveNet won.
+A classifier that can say "I don't know" answers only the images it is sure about, so its mistakes among the answered images drop. SelectiveNet (Geifman & El-Yaniv, ICML 2019) trains a separate selection head, *g*, to decide which images to answer. We compared it with the simplest alternative, the classifier's own confidence (Softmax Response, SR), on CIFAR-10 at the same share of images answered. **In every comparison SelectiveNet was worse than the confidence score: 9 comparisons, see the table for intervals.** We then tested the likely reasons (training length, the helper head, seed, training on corrupted images) and looked inside the selector. None of them closes the gap. We report this as a result, and we did not tune until SelectiveNet won.
 
 ## 1 Why this paper, and what it is supposed to give
 
@@ -26,21 +26,24 @@ Selective risk = share of answered images that are wrong. Lower is better. Diffe
 
 | Run | Coverage | Confidence (SR) | SelectiveNet | Difference [95% CI] |
 |---|---|---|---|---|
-| First run, 40 epochs | 0.7 | 0.60% | 1.20% | +0.60 [+0.33, +0.87] |
-| First run, 40 epochs | 0.8 | 1.44% | 2.46% | +1.02 [+0.64, +1.35] |
+| Reina's runs, 40 epochs (the paper's Table 2) | 0.7 | 0.63% | 0.83% | +0.20 [-0.04, +0.46] |
+| Reina's runs, 40 epochs (the paper's Table 2) | 0.8 | 1.36% | 2.46% | +1.10 [+0.74, +1.44] |
+| Sruthilaya's first run, 40 epochs | 0.7 | 0.60% | 1.20% | +0.60 [+0.33, +0.87] |
+| Reina's runs, 40 epochs (the paper's Table 2) | 0.9 | 3.29% | 4.21% | +0.92 [+0.51, +1.36] |
 | First run, 40 epochs | 0.9 | 3.59% | 4.07% | +0.48 [+0.06, +0.92] |
 | Second run, 40 epochs | 0.9 | 3.39% | 4.14% | +0.75 [+0.33, +1.22] |
+| Third run, 40 epochs | 0.9 | 3.30% | 4.37% | +1.07 [+0.63, +1.47] |
 | Teammates' runs, 40 epochs | 0.9 | 3.29% | 4.41% | +1.12 [+0.70, +1.54] |
 | Paper-length run, 300 epochs | 0.9 | 2.29% | 3.36% | +1.07 [+0.67, +1.44] |
 
-The classifier itself is not the problem. At full coverage the two models make similar errors: first run: 7.96% baseline vs 7.41% SelectiveNet; second run: 7.86% baseline vs 7.51% SelectiveNet; teammates' runs: 7.75% baseline vs 7.33% SelectiveNet; paper-length run: 6.36% baseline vs 6.67% SelectiveNet. The difference appears only when each score picks which images to answer.
+The classifier itself is not the problem. At full coverage the two models make similar errors: first run: 7.96% baseline vs 7.41% SelectiveNet; second run: 7.86% baseline vs 7.51% SelectiveNet; third run: 7.34% baseline vs 7.80% SelectiveNet; teammates' runs: 7.75% baseline vs 7.33% SelectiveNet; paper-length run: 6.36% baseline vs 6.67% SelectiveNet. The difference appears only when each score picks which images to answer.
 
 ## 4 Why does the gap persist?
 
 We tested one explanation at a time.
 
 1. **Not enough training.** At 300 epochs, the paper's length, the gap is still +1.07 points [+0.67, +1.44].
-2. **The helper head.** Removing it (α = 1) moves SelectiveNet's risk from 4.14% to 4.39% at 90% coverage. It does not explain the gap.
+2. **The helper head.** Removing it (α = 1) moves SelectiveNet's risk from 4.37% to 4.39% at 90% coverage. It does not explain the gap.
 3. **Weight of the helper loss (Reina's experiment, 80% coverage).** Risk among answered images, using g or using the model's own confidence:
 
 | Helper weight α | Full-coverage error | Risk using g | Risk using confidence | g ranks mistakes (AUROC) |
@@ -72,18 +75,18 @@ We blurred, added noise to, occluded, or fogged ("mist", never seen in training)
 
 | Training | Damage | Confidence: answered / wrong | SelectiveNet: answered / wrong |
 |---|---|---|---|
-| clean-trained | noise | 73% / 65.01% | 70% / 65.02% |
-| clean-trained | blur | 33% / 50.61% | 23% / 51.66% |
-| clean-trained | occlusion | 61% / 23.15% | 61% / 26.27% |
-| clean-trained | mist | 25% / 50.82% | 11% / 35.49% |
-| corrupted-trained | noise | 76% / 6.74% | 63% / 7.24% |
-| corrupted-trained | blur | 74% / 7.30% | 61% / 7.32% |
-| corrupted-trained | occlusion | 74% / 7.80% | 64% / 8.99% |
-| corrupted-trained | mist | 71% / 8.89% | 61% / 9.76% |
+| clean-trained | noise | 55% / 61.33% | 80% / 66.03% |
+| clean-trained | blur | 34% / 52.83% | 23% / 48.32% |
+| clean-trained | occlusion | 62% / 24.73% | 61% / 26.21% |
+| clean-trained | mist | 26% / 49.61% | 13% / 42.65% |
+| corrupted-trained | noise | 76% / 6.99% | 62% / 7.13% |
+| corrupted-trained | blur | 74% / 7.41% | 61% / 7.49% |
+| corrupted-trained | occlusion | 74% / 7.98% | 63% / 8.57% |
+| corrupted-trained | mist | 71% / 9.50% | 61% / 9.52% |
 
-On clean-trained models neither score is a safe guard under damage: both answer many damaged images and are wrong on a large share of them. Training on corrupted images fixes most of that, for both scores. Which score answers more is not stable: for noise at level 0.2, the first run had SelectiveNet answering 98% against confidence 58%, and the second run had 62% against 88%. We make no claim about an ordering.
+On clean-trained models neither score is a safe guard under damage: both answer many damaged images and are wrong on a large share of them. Training on corrupted images fixes most of that, for both scores. Which score answers more is not stable: for noise at level 0.2, the first run had SelectiveNet answering 98% against confidence 58%, and the second run had 94% against 19%. We make no claim about an ordering.
 
-A rule that combines both scores (answer if SelectiveNet declines but the baseline is confident and agrees on the class) beat confidence alone in 10 of 40 conditions and SelectiveNet alone in 36 of 40. That is not consistent enough to claim.
+A rule that combines both scores (answer if SelectiveNet declines but the baseline is confident and agrees on the class) beat confidence alone in 26 of 80 conditions and SelectiveNet alone in 72 of 80. That is not consistent enough to claim.
 
 ## 5b What g is good for: noticing damaged images (exploratory)
 
@@ -96,6 +99,9 @@ g does not predict mistakes better than confidence (Section 4). A different ques
 | selectivenet_c0.9_corr_s1 | blur | 0.886 | 0.817 | 54% | 28% |
 | selectivenet_c0.9_corr_s1 | mist | 0.915 | 0.867 | 57% | 38% |
 | selectivenet_c0.9_corr_s1 | noise | 0.876 | 0.799 | 53% | 26% |
+| selectivenet_c0.9_corr_s2 | blur | 0.885 | 0.811 | 53% | 28% |
+| selectivenet_c0.9_corr_s2 | mist | 0.913 | 0.859 | 58% | 37% |
+| selectivenet_c0.9_corr_s2 | noise | 0.870 | 0.797 | 52% | 27% |
 | selectivenet_c0.9_ep300_s1 | blur | 0.976 | 0.964 | 90% | 73% |
 | selectivenet_c0.9_ep300_s1 | mist | 0.993 | 0.968 | 99% | 77% |
 | selectivenet_c0.9_ep300_s1 | noise | 0.716 | 0.689 | 0% | 1% |
@@ -105,8 +111,11 @@ g does not predict mistakes better than confidence (Section 4). A different ques
 | selectivenet_c0.9_s1 | blur | 0.968 | 0.933 | 82% | 43% |
 | selectivenet_c0.9_s1 | mist | 0.986 | 0.950 | 99% | 55% |
 | selectivenet_c0.9_s1 | noise | 0.873 | 0.910 | 6% | 30% |
+| selectivenet_c0.9_s2 | blur | 0.981 | 0.946 | 97% | 53% |
+| selectivenet_c0.9_s2 | mist | 0.979 | 0.958 | 97% | 68% |
+| selectivenet_c0.9_s2 | noise | 0.797 | 0.903 | 0% | 32% |
 
-Over 32 comparisons (4 models x 4 damage types x 2 levels), g was better in 25 (95% interval of the AUROC difference above zero), confidence in 6, and 1 were unclear. Replication with a second seed (pre-registered) has not been run yet. Confidence won only for noise and occlusion on models trained on clean images. g won for blur and mist on every model, including mist, which no model saw in training, and for every damage type on the corruption-trained model. Caveats: the intervals resample test images only, so they do not include training variation, and each setting has one trained model. A possible reason is that g reads the shared features, while confidence reads only the class output; we have not tested that.
+Over 48 comparisons (6 models x 4 damage types x 2 levels), g was better in 37 (95% interval of the AUROC difference above zero), confidence in 9, and 2 were unclear. Replication (pre-registered): on a second seed, g is better than confidence for blur and mist in 4 of 4 comparisons; this replicates. Confidence won only for noise and occlusion on models trained on clean images. g won for blur and mist on every model, including mist, which no model saw in training, and for every damage type on the corruption-trained model. Caveats: the intervals resample test images only, so they do not include training variation, and each setting has one trained model. A possible reason is that g reads the shared features, while confidence reads only the class output; we have not tested that.
 
 ## 5c Using g before training a classifier (exploratory)
 
@@ -116,11 +125,34 @@ SelectiveNet's loss already weights each training image by g, so g can be read a
 
 ![The 40 training images with the lowest g](figures/lowest_g.png)
 
-The label-noise test (pre-registered) has not been run yet.
+**Can g find wrong labels? (pre-registered, `STUDY_PROTOCOL.md`)** We flipped 10% of the training labels at random and trained a baseline and a SelectiveNet on them. AUROC is the chance that a correctly labelled image looks more trustworthy than a flipped one (1.0 perfect, 0.5 chance).
+
+| Signal for "this label is wrong" | AUROC | Dropped images that were really flipped |
+|---|---|---|
+| g (SelectiveNet) | 0.840 | 46% |
+| Baseline's loss on the given label | 0.972 | 84% |
+| SelectiveNet's loss on the given label | 0.977 | n/a |
+| Random | 0.500 | 10% |
+
+g minus the baseline's loss: -0.133 AUROC [95% CI -0.139, -0.127]. g is NOT better than the baseline loss by our criterion.
+
+Retraining a baseline after dropping the 10% most suspect images (test error; 95% interval of the paired difference, g filter minus the row):
+
+| Training set | Test error | g filter minus this row |
+|---|---|---|
+| noisy, nothing dropped | 11.08% | -0.26 [-0.88, +0.34] |
+| drop 10% by g | 10.82% |  |
+| drop 10% by baseline loss | 9.15% | +1.67 [+1.09, +2.23] |
+| drop 10% at random | 11.71% | -0.89 [-1.53, -0.26] |
+| clean labels (reference) | 7.86% |  |
+
+The g filter is NOT useful by our criterion (it must beat both the loss filter and the random drop, with intervals excluding zero). It did beat a random drop, but it did not beat dropping nothing. The loss filter is the one that helps. A caution on reading this: the loss is computed from the given label, so it can see that the label disagrees with the image, while g sees only the image. The two signals do not know the same things, and we did not test any other noise rate, filter size or training length.
 
 ## 6 What we claim, and what we do not
 
 **We claim:** on CIFAR-10 with our backbone, SelectiveNet's learned selector ranks mistakes worse than the classifier's own confidence. This held across seeds, training lengths, helper-loss weights and corruption training, and we found where it does not come from (the classifier, float ties, the helper head; the training-mistakes check is in Section 4).
+
+**Two further findings, labeled exploratory in Section 5:** g tells damaged images from undamaged ones better than confidence for blur and mist (replicated on a second seed, as pre-registered), and it does not find wrongly labelled training images better than the loss does.
 
 **We do not claim:** that SelectiveNet is bad in general. One dataset, one backbone, our own implementation, 40 and 300 epochs, one or two seeds per setting. We could not test whether the paper's baseline was weaker than ours. Settings where the classifier still makes many training mistakes (harder data, smaller training sets, noisy labels) are untested and are where the idea may help.
 

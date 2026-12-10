@@ -10,6 +10,7 @@ Writes docs/data/study.json with
 """
 import csv
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ from .study_analysis import analyse, load_study, summary
 
 PAIRS = [("First run, 40 epochs", "baseline", "selectivenet_c0.9"),
          ("Second run, 40 epochs", "baseline_s1", "selectivenet_c0.9_s1"),
+         ("Third run, 40 epochs", "baseline_s2", "selectivenet_c0.9_s2"),
          ("Teammates' runs, 40 epochs", "baseline_srerun", "selectivenet_c0.9_srerun"),
          ("Paper-length run, 300 epochs", "baseline_ep300_s1", "selectivenet_c0.9_ep300_s1")]
 
@@ -72,6 +74,49 @@ def build(results_dir=RESULTS_DIR):
         first = [r for r in csv.DictReader(open(shift)) if r["kind"] == "noise"][-1]
         out["noise"] = {"level": top, "first_run": {"SR": float(first["cov_SR"]), "SN": float(first["cov_SN"])},
                         "second_run": {r["method"]: r["coverage"] for r in worst if r["level"] == top}}
+        runs = [{"label": "first run (seed 42)", "SR": float(first["cov_SR"]), "SN": float(first["cov_SN"])}]
+        for seed in sorted({r["seed"] for r in worst}):
+            cov = {r["method"]: r["coverage"] for r in worst if r["level"] == top and r["seed"] == seed}
+            if "SR" in cov and "SN" in cov:
+                runs.append({"label": f"seed {seed}", "SR": cov["SR"], "SN": cov["SN"]})
+        out["noise"]["runs"] = runs
+    out["detect"] = detection(rd)
+    out["labels"] = label_noise(rd)
+    return out
+
+
+def detection(rd):
+    """Can g tell a damaged image from the same image undamaged, better than confidence? From results/damage_detection.json
+    (python -m selectivenet.damage_detection). Strongest level, mean over the models of each arm."""
+    f = rd / "damage_detection.json"
+    if not f.exists():
+        return None
+    d = json.loads(f.read_text())
+    arms = {"clean-trained": re.compile(r"^selectivenet_c0\.9_s\d+$"), "corrupted-trained": re.compile(r"^selectivenet_c0\.9_corr_s\d+$")}
+    kinds = ["noise", "blur", "occlusion", "mist"]
+    out = {"kinds": kinds, "arms": {}, "models": {}}
+    for arm, rx in arms.items():
+        tags = [t for t in d if rx.match(t)]
+        out["models"][arm] = len(tags)
+        out["arms"][arm] = {k: {"flag_g": float(np.mean([d[t][f"{k}/strongest"]["tpr5_g"] for t in tags])),
+                                "flag_sr": float(np.mean([d[t][f"{k}/strongest"]["tpr5_sr"] for t in tags])),
+                                "g_better": sum(d[t][f"{k}/{lv}"]["diff_ci"][0] > 0 for t in tags for lv in ("middle", "strongest")),
+                                "n": 2 * len(tags)} for k in kinds} if tags else {}
+    allc = [v for r in d.values() for v in r.values()]
+    out["total"] = {"comparisons": len(allc), "g_better": sum(v["diff_ci"][0] > 0 for v in allc), "sr_better": sum(v["diff_ci"][1] < 0 for v in allc)}
+    return out
+
+
+def label_noise(rd):
+    """Round-2 test: can g find wrongly labelled training images? From results/label_noise/{scores,summary}.json."""
+    s, m = rd / "label_noise" / "scores.json", rd / "label_noise" / "summary.json"
+    if not s.exists():
+        return None
+    sc = json.loads(s.read_text())
+    out = {"share": sc["flipped_share"], "auroc": sc["auroc"], "diff": sc["g_minus_baseline_loss"], "dropped_flipped": sc["dropped_that_were_flipped"]}
+    if m.exists():
+        sm = json.loads(m.read_text())
+        out["test_error"], out["g_minus"] = sm["test_error"], sm.get("g_minus", {})
     return out
 
 

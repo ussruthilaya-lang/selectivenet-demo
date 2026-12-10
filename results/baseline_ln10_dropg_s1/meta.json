@@ -1,0 +1,17 @@
+{
+  "tag": "baseline_ln10_dropg_s1",
+  "model": "baseline",
+  "coverage": null,
+  "epochs": 40,
+  "seed": 1,
+  "lambda": 32.0,
+  "augment": "none",
+  "label_noise": 0.1,
+  "drop_file": "results/label_noise/drop_g.npy",
+  "alpha": null,
+  "trainer": "umasankarisomashan.s",
+  "device": "cuda",
+  "train_minutes": 5.5,
+  "train_subset": null,
+  "full_coverage_test_error": 0.1082
+}

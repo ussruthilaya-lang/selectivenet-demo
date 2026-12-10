@@ -57,9 +57,13 @@ add = L.append
 
 # ---- main table
 rows = []
-for c in (0.7, 0.8):
-    sr, sn, d, ci = risk_at_coverage("baseline", f"selectivenet_c{c}", c)
-    rows.append((f"First run, 40 epochs", f"{c:.1f}", sr, sn, d, ci))
+for label, tb, ts, c in (("Reina's runs, 40 epochs (the paper's Table 2)", "baseline_srerun", "selectivenet_c0.7_reina", 0.7),
+                         ("Reina's runs, 40 epochs (the paper's Table 2)", "baseline_srerun", "selectivenet_c0.8", 0.8),
+                         ("Sruthilaya's first run, 40 epochs", "baseline", "selectivenet_c0.7", 0.7)):
+    sr, sn, d, ci = risk_at_coverage(tb, ts, c)
+    rows.append((label, f"{c:.1f}", sr, sn, d, ci))
+sr, sn, d, ci = risk_at_coverage("baseline_srerun", "selectivenet_c0.9_reina", 0.9)
+rows.append(("Reina's runs, 40 epochs (the paper's Table 2)", "0.9", sr, sn, d, ci))
 for p in study["pairs"]:
     rows.append((p["label"], "0.9", p["risk_sr"], p["risk_sn"], -p["gap"], (-p["ci"][1], -p["ci"][0])))
 all_excl = all(r[5][0] > 0 for r in rows)
@@ -232,7 +236,10 @@ if ln_sum.exists():
         add(f"| {k} | {pct(v)} | {(pts(gm['diff']) + ' [' + pts(gm['ci'][0]) + ', ' + pts(gm['ci'][1]) + ']') if gm else ''} |")
     gm = sm.get("g_minus", {})
     useful = all(k in gm and gm[k]["ci"][1] < 0 for k in ("drop 10% by baseline loss", "drop 10% at random"))
-    add(f"\n{'The g filter is useful by our criterion (lower test error than both the loss filter and the random drop, intervals excluding zero).' if useful else 'The g filter is NOT useful by our criterion (it must beat both the loss filter and the random drop, with intervals excluding zero).'}\n")
+    add(f"\n{'The g filter is useful by our criterion (lower test error than both the loss filter and the random drop, intervals excluding zero).' if useful else 'The g filter is NOT useful by our criterion (it must beat both the loss filter and the random drop, with intervals excluding zero).'} "
+        "It did beat a random drop, but it did not beat dropping nothing. The loss filter is the one that helps. "
+        "A caution on reading this: the loss is computed from the given label, so it can see that the label disagrees with the image, while g sees only the image. "
+        "The two signals do not know the same things, and we did not test any other noise rate, filter size or training length.\n")
 elif ln_scores.exists():
     add("The retraining step has not finished yet.\n")
 elif lg.exists():
@@ -241,6 +248,7 @@ elif lg.exists():
 add("## 6 What we claim, and what we do not\n")
 add("**We claim:** on CIFAR-10 with our backbone, SelectiveNet's learned selector ranks mistakes worse than the classifier's own confidence. "
     "This held across seeds, training lengths, helper-loss weights and corruption training, and we found where it does not come from (the classifier, float ties, the helper head; the training-mistakes check is in Section 4).\n")
+add("**Two further findings, labeled exploratory in Section 5:** g tells damaged images from undamaged ones better than confidence for blur and mist (replicated on a second seed, as pre-registered), and it does not find wrongly labelled training images better than the loss does.\n")
 add("**We do not claim:** that SelectiveNet is bad in general. One dataset, one backbone, our own implementation, 40 and 300 epochs, one or two seeds per setting. "
     "We could not test whether the paper's baseline was weaker than ours. Settings where the classifier still makes many training mistakes (harder data, smaller training sets, noisy labels) are untested and are where the idea may help.\n")
 

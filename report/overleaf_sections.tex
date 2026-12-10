@@ -1,0 +1,86 @@
+% Drafts for the three sections marked "todo" in the Overleaf paper, plus a short Section 5.4 for the later experiments.
+% Paste each block into the matching file (sections/abstract.tex, sections/discussion.tex, sections/conclusion.tex).
+% Numbers marked [pending] wait for the round-2 cluster runs; every other number comes from results/ via tools/make_final_report.py.
+% Written for the style of the existing draft: plain words, hedged, intervals reflect test images unless stated.
+
+%% ======================= sections/abstract.tex =======================
+\begin{abstract}
+A selective classifier may abstain on inputs it is likely to get wrong. SelectiveNet learns this decision with a dedicated selection head, and its authors report fewer errors than simply trusting the classifier's confidence. We revisit this claim on CIFAR-10 at matched coverage.
+At 80\% and 90\% coverage, the SelectiveNet errs on 1.1 and 0.9 percentage points more of the images it answers than the confidence baseline (95\% intervals exclude zero), although the two classifiers are equally accurate. The gap appeared in every independent comparison we made at 90\% coverage (0.5 to 1.1 points, six comparisons) and did not close at 300 epochs, the training length of the original work.
+Varying the weight of the auxiliary loss, which the original work calls essential, shows that it improves the prediction head but not the selection head.
+The learned selection score ranks mistakes worse than the confidence of the network's own prediction head in every setting we tried, and we find no evidence that a shortage of training mistakes explains it.
+Abstention by either method follows human judgments of difficulty (CIFAR-10H).
+\end{abstract}
+
+%% ======================= sections/discussion.tex =======================
+\section{Discussion}
+
+\paragraph{What the results say.}
+With the same network, SelectiveNet's classifier is as accurate as the baseline (Section~5.1), yet the images it answers contain more mistakes at matched coverage. The diagnostic separates the two possible causes: ranking by the confidence of its own prediction head recovers the baseline's selective risk, so the shortfall lies in the learned selection score $g$, not in the features or the classifier.
+The auxiliary loss behaves as one would expect for a classification loss: it improves the prediction head but leaves $g$ unchanged (Section~5.2).
+Training separately for each target coverage gave no benefit either (Table~3).
+
+\paragraph{Why might $g$ lose to confidence?}
+Our explanation in Section~5.2 is that $g$ is trained to predict the loss of $f$ on training images, a quantity close to the confidence of $f$, and so can at best imitate it. This agrees with the high rank correlation between the two scores (0.91 to 0.97 across our models). A natural extension is that $g$ imitates poorly because training images contain few mistakes. We tested this directly by scoring every saved model on its own training images (Section~5.4). It is not supported: the model with no training mistakes at 300 epochs has the smallest gap between the confidence and $g$ in ranking test mistakes (0.044 AUROC points), and the model trained with corrupted images, which makes the most training mistakes (3.1\%), has the largest (0.077 points). We therefore leave the cause open.
+
+\paragraph{What this does not show.}
+The original work reports the opposite result on the same dataset. Our budget, backbone and implementation differ (Table~1), and we cannot rule out that its baseline was weaker than ours. We trained at the original length (300 epochs) and the gap remained, which weakens the explanation that our shorter budget is responsible, but we did not use its backbone or augmentation.
+
+\paragraph{Where a learned selector might still help.}
+The selection score did tell damaged images from undamaged ones better than confidence in most comparisons: blurred and misted images (a degradation never seen in training) and every damage type for models trained on corrupted images (Section~5.4; exploratory, one training run per setting). A selector may therefore carry information about unfamiliar inputs that confidence lacks, even though it does not predict mistakes better. This replicated on a second training seed, as we had specified in advance: for blur and mist, $g$ was better in all four comparisons for the clean-trained model, and in all eight comparisons (all four damage types) for the model trained on corrupted images. Noise was the exception: for models trained on clean images, confidence separated noisy images better (by up to 0.11 AUROC points). Whether this is useful in practice is a question for further work. A different use did not work: $g$ was a much weaker detector of wrongly labelled training images than the loss (Section~5.4).
+
+%% ======================= sections/conclusion.tex =======================
+\section{Conclusion \& Limitations}
+
+We revisited SelectiveNet on CIFAR-10 and found that, at matched coverage, a learned selection head did not improve on the classifier's own confidence: it was worse at 80\% and 90\% coverage, in every independent comparison, and at the training length of the original work. The auxiliary loss improves the classifier but not selection, and the weakness lies in the selection score, not in the features. The result is specific to our setting and should not be read as a general claim about learned abstention.
+
+\paragraph{Limitations.}
+\begin{itemize}
+\item \emph{One dataset and backbone.} CIFAR-10 with a compact VGG body; the original work uses VGG-16 and other datasets. The idea may help where confidence is a poor signal (harder data, noisy labels, distribution shift).
+\item \emph{Few training runs.} Intervals reflect variation over test images only. Independent runs of the same configuration differ by a few tenths of a point (for example 0.83 and 1.20\% at 70\% coverage for two SelectiveNets trained for $c=0.7$), so differences of that size should not be interpreted; the 80\% and 90\% gaps are larger.
+\item \emph{Training budget and implementation.} 40 epochs for the main comparison; one run at 300 epochs. Our own implementation, following the original description.
+\item \emph{Exploratory analyses.} Sections~5.2 (cause), 5.3 (class and ambiguity analyses) and 5.4 were added after the main results were known and are labeled as such.
+\item \emph{Random label flips} used to test whether $g$ finds wrong labels are easier to detect than real labeling errors, and the loss it was compared with sees the label while $g$ does not.
+\end{itemize}
+
+%% ======================= new subsection for Section 5 =======================
+\subsection{Further checks: training length, seeds, training mistakes, damaged images (exploratory)}
+\label{sec:further}
+
+\paragraph{Longer training and more seeds.}
+To test whether the gap is due to our short budget, we trained one baseline and one SelectiveNet ($c=0.9$) for 300 epochs. The gap remains: SelectiveNet's selective risk is 1.07 points higher [0.67, 1.44] (3.36 versus 2.29\%). Two further 40-epoch pairs (another seed, and runs by other team members) give 0.75 [0.33, 1.22] and 1.12 [0.70, 1.54] points, so every comparison at 90\% coverage points the same way. [Numbers from tools/make_final_report.py, Section 3.]
+
+\paragraph{Does $g$ lack training mistakes to learn from?}
+We scored every saved model on its own training images (without augmentation) and on the test images. The error-detection AUROC of $g$ on the test images was 0.85 to 0.89 across the SelectiveNets, against 0.92 to 0.93 for the confidence of the same model, and the gap between the two did not increase as training mistakes became rarer (Table~7). At 300 epochs the models make no mistakes on the training images, and $g$ still ranks test mistakes best of all models (0.886). [Table 7: from results/diagnose, generated by the script.]
+
+\paragraph{Telling damaged images from undamaged ones.}
+Comparing each clean test image with the same image blurred, noised, occluded or misted, $g$ separated clean from damaged images better than the confidence of the same model in 37 of 48 comparisons (6 models, 4 damage types, 2 levels), and confidence did better in 9, all for noise or occlusion on models trained on clean images. The first four models were examined before we specified a test; the two models on a second seed were then trained to replicate it, with the criterion set in advance (blur and mist, both levels, $g$ better in all four comparisons for the clean-trained model). It replicated: all four comparisons, and all eight for the model trained on corrupted images. The intervals resample test images only, and each setting has one or two training runs.
+
+\paragraph{Does $g$ find wrongly labelled training images?}
+We flipped 10\% of the training labels to a random other class and trained a baseline and a SelectiveNet ($c=0.9$) on them, then asked which signal best identifies the flipped images (criterion fixed in advance: $g$ must beat the baseline's loss on the given label, with the interval of the difference above zero). The AUROC for finding flipped labels was 0.840 for $g$, 0.972 for the baseline's loss and 0.977 for the SelectiveNet's own loss; the difference between $g$ and the baseline's loss is $-0.133$ [$-0.139$, $-0.127$]. Of the 10\% of images dropped, 46\% were truly flipped when chosen by $g$, 84\% when chosen by the loss and 10\% when chosen at random. Retraining a baseline on the data left after dropping gave test errors of 10.82\% ($g$), 9.15\% (loss), 11.71\% (random) and 11.08\% (nothing dropped; 7.86\% with clean labels). The $g$ filter was worse than the loss filter ($+1.67$ points [$+1.09$, $+2.23$]), better than a random drop ($-0.89$ [$-1.53$, $-0.26$]) and indistinguishable from dropping nothing ($-0.26$ [$-0.88$, $+0.34$]), so it did not meet the criterion. The comparison favors the loss, which uses the given label, while $g$ sees only the image; we tested no other noise rate or filter size.
+
+%% ======================= CORRECTIONS to existing sections (replace the sentence in Overleaf) =======================
+
+% 1. Section 4 ("Experimental setup", first paragraph): replace "All design choices below were fixed before any result was examined." with
+All design choices for Experiments~1 and~2 and the analyses of Section~5.3 below were fixed before any result was examined. The checks in Section~5.4 were added afterwards and are labeled exploratory.
+
+% 2. Section 5.2, last sentence of "Why the selection head does not benefit (exploratory)": replace
+%    "A direct test would require the outputs on the training images, which we did not save, or training g on held-out images." with
+We later tested this directly by scoring every saved model on its own training images (Section~5.4). It does not support a shortage of training mistakes as the cause: the gap between the confidence of $f$ and $g$ in ranking test mistakes is smallest for the model with no training mistakes at 300 epochs (0.044 AUROC points) and largest for the model trained on corrupted images, which has the most (0.077).
+
+% 3. Table 1 ("Training setup"): add the rows
+%      Epochs, extra run          & ---   & 300 (one baseline, one SelectiveNet, c = 0.9)
+%      Training runs              & Not stated (reported with $\pm$) & One per model; extra seeds in Section 5.4
+% and replace "One per model" accordingly.
+
+% 4. Section 5.2, last sentence of "The auxiliary loss is not essential for selection": replace
+%    "Each alpha was trained once, so differences of a few tenths of a point should be read with caution." with
+Each $\alpha$ was trained once in this experiment. A second set of the same runs on different hardware moved the selective risk with $g$ by up to 0.33 points ($\alpha=0.75$: 2.56 versus 2.23\%), so differences of a few tenths of a point should not be interpreted; the 1.10 to 1.39 point gap to the baseline is larger than that.
+
+% 5. Section 5.1, "SelectiveNet does not outperform the baseline": replace
+%    "a second baseline trained with identical settings differs from the first by at most about 0.1 points ..." with
+As a rough check on variation over training runs, we compared the independent runs available to us. Five baselines trained with identical settings (three seeds and two reruns, on different machines) differ by up to 0.13 points at 70\% coverage, 0.10 at 80\% and 0.31 at 90\% (3.29 to 3.59\%). Five SelectiveNets trained for $c=0.9$ give 4.07 to 4.41\% at 90\% coverage. The run-to-run differences are much smaller than the gaps at 80\% and 90\%, but of the same order as the gap at 70\%; at 90\% they are comparable in size to the differences between the gaps (0.48 to 1.12 points), although every gap points the same way.
+
+% 6. Section 5.1, same paragraph: replace
+%    "At 70% coverage, it is 0.20 points and the interval [-0.04, 0.46] includes zero, so no difference is detected." with
+At 70\% coverage, the difference is 0.20 points and the interval $[-0.04, +0.46]$ includes zero, but this depends on the training run: a second SelectiveNet trained for $c=0.7$ gives a difference of $+0.60$ points $[+0.33, +0.87]$. We therefore do not treat 70\% coverage as a settled null result.

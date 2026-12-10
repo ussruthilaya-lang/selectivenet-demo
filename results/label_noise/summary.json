@@ -1,0 +1,32 @@
+{
+ "test_error": {
+  "noisy, nothing dropped": 0.1108,
+  "drop 10% by g": 0.1082,
+  "drop 10% by baseline loss": 0.0915,
+  "drop 10% at random": 0.1171,
+  "clean labels (reference)": 0.0786
+ },
+ "g_minus": {
+  "drop 10% by baseline loss": {
+   "diff": 0.016700000000000007,
+   "ci": [
+    0.010897499999999994,
+    0.0223025
+   ]
+  },
+  "drop 10% at random": {
+   "diff": -0.008899999999999991,
+   "ci": [
+    -0.015304999999999994,
+    -0.002600000000000005
+   ]
+  },
+  "noisy, nothing dropped": {
+   "diff": -0.002599999999999991,
+   "ci": [
+    -0.008800000000000002,
+    0.0034024999999999975
+   ]
+  }
+ }
+}

@@ -45,11 +45,40 @@ Panels.register("b5s", function (el, ctx) {
       <div class="tablewrap"><table class="tbl study2">
         <tr><th>run</th><th>confidence</th><th>SelectiveNet</th><th>difference (points)</th></tr>${pr}</table></div>
       ${v2}
-      <h3>Two more things we tried</h3>
+      ${detectHtml(S.detect)}
+      <h3>Other things we tried</h3>
       <ul class="tried">
         ${h.with != null && h.without != null ? `<li><b>Helper head off.</b> SelectiveNet’s mistakes among answered clean images: ${p2(h.with)} with the helper head, ${p2(h.without)} without (one run each; too small a difference to read much into).</li>` : ""}
         <li><b>Rescue rule</b> (answer a refused image when the baseline is confident and agrees on the class). Across ${rs.n} damaged conditions it made fewer mistakes than confidence alone in ${rs.beats_sr}, and than both in ${rs.beats_both}, when each answered the same number of images. It does not help.</li>
+        ${labelsHtml(S.labels)}
       </ul>
-      ${nz ? `<div class="verdict v-maybe"><b>? A caution</b> At the worst noise level, SelectiveNet answered ${pct(nz.first_run.SN)} of the images in our first run (confidence: ${pct(nz.first_run.SR)}) but ${pct(nz.second_run.SN)} in the second (confidence: ${pct(nz.second_run.SR)}). Which method is more overconfident under noise changed from one training run to the next, so we do not claim an ordering.</div>` : ""}`;
+      ${nz && nz.runs ? `<div class="verdict v-maybe"><b>? A caution</b> At the worst noise level, the share of images answered changed a lot from one training run to the next: ${nz.runs.map(r => `${r.label}: SelectiveNet ${pct(r.SN)}, confidence ${pct(r.SR)}`).join(" · ")}. Which method is more overconfident under noise flips between runs, so we do not claim an ordering.</div>` : ""}`;
+  }
+
+  // What the selector IS good at: noticing that an image is damaged (found while looking at the data; the second seed was a pre-registered replication).
+  function detectHtml(D) {
+    if (!D || !D.arms["clean-trained"]) return "";
+    const kinds = D.kinds, nm = { noise: "noise", blur: "blur", occlusion: "occlusion", mist: "mist · never seen in training" };
+    const c = D.arms["clean-trained"], t = D.arms["corrupted-trained"];
+    const f = x => Math.round(100 * x) + "%";
+    const cellD = (m, col) => `<td><b>${f(m)}</b><i class="mb" style="width:${100 * m}%;background:${col}"></i></td>`;
+    const rows = kinds.map(k => `<tr><td>${nm[k]}</td>${cellD(c[k].flag_sr, C.sr)}${cellD(c[k].flag_g, C.sn)}${t[k] ? cellD(t[k].flag_sr, C.sr) + cellD(t[k].flag_g, C.sn) : "<td></td><td></td>"}</tr>`).join("");
+    const bm = ["blur", "mist"], won = bm.reduce((a, k) => a + c[k].g_better, 0), tot = bm.reduce((a, k) => a + c[k].n, 0);
+    return `<h3>What the selector is good at: noticing damage</h3>
+      <p class="lede">A different question: can the score tell a damaged image from the same image undamaged? The table shows how many damaged images it catches when it is set to wrongly flag only 5 of every 100 clean ones. Strongest damage.</p>
+      <div class="tablewrap"><table class="tbl study">
+        <tr><th rowspan="2">damage</th><th colspan="2" class="grp">trained on clean images</th><th colspan="2" class="grp">trained on damaged images</th></tr>
+        <tr><th>confidence</th><th>SelectiveNet</th><th>confidence</th><th>SelectiveNet</th></tr>${rows}</table></div>
+      <div class="verdict v-yes"><b>✓ For blur and mist, SelectiveNet’s score notices more</b> It was better than confidence in ${won} of ${tot} comparisons (blur and mist, two damage levels, ${D.models["clean-trained"]} training runs), and the second run was a test we set up in advance to check it. It was also better for every damage type on the models trained on damaged images. Not for noise on clean-trained models: there confidence noticed more. Overall ${D.total.g_better} of ${D.total.comparisons} comparisons favoured SelectiveNet and ${D.total.sr_better} favoured confidence. This is about noticing damage, not about predicting mistakes.</div>`;
+  }
+
+  // Using the score before training: can it find training images with a wrong label?
+  function labelsHtml(L) {
+    if (!L) return "";
+    const f = x => Math.round(100 * x) + "%";
+    const e = L.test_error;
+    return `<li><b>Finding wrong labels in the training data.</b> We flipped ${f(L.share)} of the training labels on purpose. The loss on the given label found them far better than SelectiveNet’s score (${L.auroc.baseline_loss.toFixed(2)} vs ${L.auroc.g.toFixed(2)}, where 1.0 is perfect; of the 10% of images dropped, ${f(L.dropped_flipped.loss)} vs ${f(L.dropped_flipped.g)} were really flipped, ${f(L.dropped_flipped.rand)} by chance).` +
+      (e ? ` Retrained without the dropped images, test errors: ${Viz.pct(e["drop 10% by baseline loss"], 1)} (dropped by loss), ${Viz.pct(e["drop 10% by g"], 1)} (by SelectiveNet’s score), ${Viz.pct(e["noisy, nothing dropped"], 1)} (dropped nothing).` : "") +
+      ` The score does not do this job. (The loss sees the label; the score sees only the image.)</li>`;
   }
 });

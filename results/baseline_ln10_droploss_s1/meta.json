@@ -1,0 +1,17 @@
+{
+  "tag": "baseline_ln10_droploss_s1",
+  "model": "baseline",
+  "coverage": null,
+  "epochs": 40,
+  "seed": 1,
+  "lambda": 32.0,
+  "augment": "none",
+  "label_noise": 0.1,
+  "drop_file": "results/label_noise/drop_loss.npy",
+  "alpha": null,
+  "trainer": "umasankarisomashan.s",
+  "device": "cuda",
+  "train_minutes": 11.8,
+  "train_subset": null,
+  "full_coverage_test_error": 0.0915
+}

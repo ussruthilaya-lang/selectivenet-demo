@@ -1,0 +1,17 @@
+{
+  "tag": "selectivenet_c0.9_s2",
+  "model": "selectivenet",
+  "coverage": 0.9,
+  "epochs": 40,
+  "seed": 2,
+  "lambda": 32.0,
+  "augment": "none",
+  "label_noise": 0.0,
+  "drop_file": null,
+  "alpha": 0.5,
+  "trainer": "umasankarisomashan.s",
+  "device": "cuda",
+  "train_minutes": 3.5,
+  "train_subset": null,
+  "full_coverage_test_error": 0.078
+}
