@@ -42,12 +42,12 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 |---|---|---|---|
 | Repo, shared settings, results-file format, training script | Sruthilaya | ✅ | `selectivenet/outputs.py` documents the format |
 | Web export (`export_web.py`); mock mode for parallel work | Sruthilaya | ✅ | real → `docs/data/` (committed); mock → `docs/data-mock/` (ignored) |
-| Smoke test: training → results files → export | Sruthilaya | 🟡 | passes on random data (`tests/test_pipeline.py`); real CIFAR-10 run still to do on Colab |
-| Train **baseline** (confidence rejection) | Sruthilaya (Reina also trained one) | ✅ | `results/baseline/` is Sruthilaya's Colab run (7.96% test error); Reina's run (7.75%) is on branch `reina-train-c0.8` |
-| Train SelectiveNet **c = 0.7** | Sruthilaya | ✅ | `results/selectivenet_c0.7/` |
+| Smoke test: training → results files → export | Sruthilaya | ✅ 2026-12-09 | real runs done on Colab and on the Northeastern cluster (`hpc/`); 24 tests pass |
+| Train **baseline** (confidence rejection) | Sruthilaya (Reina also trained one) | ✅ | `results/baseline/` is Sruthilaya's Colab run (7.96% test error); Reina's runs (7.75%, 7.66%) are `baseline_srerun` and `baseline_reina2` |
+| Train SelectiveNet **c = 0.7** | Sruthilaya | ✅ | `results/selectivenet_c0.7/`; Reina's c=0.7 run is `selectivenet_c0.7_reina` |
 | Train SelectiveNet **c = 0.8** | Reina | ✅ | 7.60% test error; `results/selectivenet_c0.8/` |
-| Train SelectiveNet **c = 0.9** | Divya (Sruthilaya also trained one) | ✅ | `results/selectivenet_c0.9/` is Sruthilaya's Colab run (7.41%); Divya's run (7.33%) is on branch `divya-internals` |
-| A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | 🟡 test written (`tests/test_evaluate_plots.py`); rerun on real data | the rubric demands the demo be accurate |
+| Train SelectiveNet **c = 0.9** | Divya (Sruthilaya also trained one) | ✅ | `results/selectivenet_c0.9/` is Sruthilaya's Colab run (7.41%); Divya's run (7.33%) is `selectivenet_c0.9_srerun`; Reina's is `selectivenet_c0.9_reina` |
+| A7. Accuracy check: numbers shown on the page equal the Python metrics (test) | Sruthilaya | ✅ 2026-12-09 | tests pass; `export_web` and `export_study` regenerated from `results/` give files identical to the committed `docs/data/`; the Extension tab computes every number from `study.json` |
 | A8. Link check, what the TA will do: open the live link in a private/incognito window, then on a second device or a teammate's laptop (no installs, no sign-in); every panel loads, no MOCK banner, sliders respond, works on phone width | Sruthilaya | ⬜ | do after every deploy |
 | A9. Cross-read: each person opens the page cold and, for the two panels they did NOT build, checks each says what to notice in plain words and the numbers look sane; fix or report in the PR | all | ⬜ | replaces an outside tester |
 
@@ -62,8 +62,8 @@ Each person also trains one model (Colab): baseline + c=0.7 Sruthilaya · c=0.8 
 ## P1 · The decision: Sruthilaya (Demoer)
 | What | Status | Notes |
 |---|---|---|
-| Page shell + coverage slider, compare mode, hover and click | 🟡 | built and viewed on mock data; waiting on design changes + real data |
-| P4 What messes it up: per-class refusal rates, where mistakes slip through, confused class pairs | 🟡 drafted on mock data | |
+| Page shell + coverage slider, compare mode, hover and click | ✅ 2026-12-09 | real data; checked in headless Chrome; cats-and-dogs focus added |
+| P4 What messes it up: per-class refusal rates, where mistakes slip through, confused class pairs | ✅ real data | |
 
 ## P2 · Inside the model & P7 · How it learns: Divya (Internals)
 *Goal: the technical explanation is something you can touch, not just read.*
@@ -91,19 +91,20 @@ Each person builds their own block in their own file, so we cannot collide; the 
 | C4 | "Is the gain from the abstain head or just better features?" | Confidence rejection on SelectiveNet's own predictor | Divya · `b6_divya.js` | ✅ reviewed by Divya; real data: g head worse than confidence on SelectiveNet's own f (doesn't hold); recheck when c=0.7 is in |
 | C5 | "It needs one model per coverage. Practical?" | Trained-vs-calibrated matrix; baseline gives all coverages from one model | Divya | ✅ reviewed by Divya; real data: baseline beats every SelectiveNet (doesn't hold); recheck when c=0.7 is in |
 | C7 | "Can you trust the scores?" | The scores only rank images; they are not probabilities (show with data); does the λ-penalty really hit the target coverage? | Divya | ✅ reviewed by Divya; real data: g ≥ 0.5 overshoots by 2-3 points (calibration fixes it); scores are not probabilities (worst range off 32 points); recheck when c=0.7 is in |
-| C3 | "Is the improvement real or noise?" | 95% intervals; we have **one seed** (state as limitation) | Sruthilaya · `b6_sruthi.js` | 🟡 drafted on mock data |
-| C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2) | Sruthilaya | 🟡 drafted; needs real shift.json |
-| C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only) | Sruthilaya | 🟡 drafted on mock data |
+| C3 | "Is the improvement real or noise?" | 95% intervals; six independent comparisons at 90% coverage (seeds 42, 1, 2, a 300-epoch run, two teammates' runs): SelectiveNet worse in all | Sruthilaya · `b6_sruthi.js` | ✅ real data; intervals cover test images only, stated |
+| C8 | "Does it hold when images get worse?" | Corruption extension (P5, Tier 2), `study.json` | Sruthilaya | ✅ real data; no stable ordering under noise (three runs), g notices blur and mist better |
+| C9 | "Is our reproduction faithful?" | Differences from the paper (40 vs 300 epochs, smaller network, CIFAR-10 only); the 300-epoch run did not close the gap | Sruthilaya | ✅ real data |
 
 A joint closing verdict (what the paper establishes, what it doesn't) is written by all three after the blocks are done: ⬜
 
 ## D. Report & presentation (conference style)
 | What | Who | Status |
 |---|---|---|
-| Report: context & timeline | Reina | ⬜ |
-| Report: method, formulas, architecture in plain words | Divya | ⬜ |
-| Report: demo walkthrough + setup + limitations | Sruthilaya | ⬜ |
-| Report: assessment (each own questions) + joint verdict | all | ⬜ |
+| Report: context & timeline | Reina | 🟡 in the Overleaf paper (Reina's draft); owners to confirm their parts |
+| Report: method, formulas, architecture in plain words | Divya | 🟡 in the Overleaf paper (Reina's draft); owners to confirm their parts |
+| Report: demo walkthrough + setup + limitations | Sruthilaya | 🟡 `report/final_report.md` (generated from results) and `report/overleaf_sections.tex` (Abstract, Discussion, Conclusion drafts) |
+| Report: assessment (each own questions) + joint verdict | all | 🟡 Overleaf Results written; Abstract, Discussion and Conclusion drafted in `report/overleaf_sections.tex`, to be read by all three |
+| Poster | Divya | ✅ 2026-12-09 (`poster/`, from `divya-poster`); QR code waits for the live link |
 | Publish page (GitHub Pages) and put the link in the report | Sruthilaya | ⬜ |
 | Slides: Reina opens (context & question) → Divya (inside the paper) → Sruthilaya (live demo) → all three critique verdicts | all | ⬜ |
 | One full rehearsal | all | ⬜ |
@@ -116,10 +117,10 @@ One each, so nobody is blocked or overloaded. The research extension is optional
 | What | Who | Status | Notes |
 |---|---|---|---|
 | **W1. Futuristic polish**: animated transitions, smooth sliders, consistent look across all panels | Sruthilaya | ⬜ | |
-| **P5. Extension: corruptions**: blur, noise, occlusion; watch scores and decisions change (supports C8) | Sruthilaya | 🟡 built on mock data; rerun on real results | `corruptions.py`, `shift.py`, `b5_corruption.js` |
-| **W3. "More training?" experiment**: save baseline at epochs 10/20/40; do the curves still leave a gap, does confidence get over-sure? | Reina | ⬜ | answers C1 with data; small change to `train.py` |
+| **P5. Extension: corruptions**: blur, noise, occlusion; watch scores and decisions change (supports C8) | Sruthilaya | ✅ 2026-12-09 real results; study tab added (damaged-image training, mist held out, damage detection) | `corruptions.py`, `shift.py`, `b5_corruption.js` |
+| **W3. "More training?" experiment**: save baseline at epochs 10/20/40; do the curves still leave a gap, does confidence get over-sure? | Reina | ⬜ | partly answered by the 300-epoch run (the gap stays); the 10/20/40 version was not run |
 | **W4. Map of the model's internal features** (2-D) coloured by accepted/refused | Divya | ⬜ | needs `rep` saved |
-| W5. Extra seeds for error bars | any | ⬜ | each run ~15 min; upgrades C3 |
+| W5. Extra seeds for error bars | any | ✅ 2026-12-09 | seeds 1 and 2, a 300-epoch run, and teammates' reruns; upgrades C3 |
 | W6. "Predict before you reveal" prompts in the demo | any | ⬜ | helps the "reader understands better" measure |
 
 ---
