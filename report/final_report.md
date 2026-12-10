@@ -7,7 +7,7 @@ CS7150 Team 11 · Sruthilaya, Reina, Divya
 
 ## Summary
 
-A classifier that can say "I don't know" answers only the images it is sure about, so its mistakes among the answered images drop. SelectiveNet (Geifman & El-Yaniv, ICML 2019) trains a separate selection head, *g*, to decide which images to answer. We compared it with the simplest alternative, the classifier's own confidence (Softmax Response, SR), on CIFAR-10 at the same share of images answered. **In every comparison SelectiveNet was worse than the confidence score: 9 comparisons, see the table for intervals.** We then tested the likely reasons (training length, the helper head, seed, training on corrupted images) and looked inside the selector. None of them closes the gap. We report this as a result, and we did not tune until SelectiveNet won.
+A classifier that can say "I don't know" answers only the images it is sure about, so its mistakes among the answered images drop. SelectiveNet (Geifman & El-Yaniv, ICML 2019) trains a separate selection head, *g*, to decide which images to answer. We compared it with the simplest alternative, the classifier's own confidence (Softmax Response, SR), on CIFAR-10 at the same share of images answered. **In every comparison SelectiveNet was worse than the confidence score: 7 comparisons, see the table for intervals.** We then tested the likely reasons (training length, the helper head, seed, training on corrupted images) and looked inside the selector. None of them closes the gap. We report this as a result, and we did not tune until SelectiveNet won.
 
 ## 1 Why this paper, and what it is supposed to give
 
@@ -28,15 +28,13 @@ Selective risk = share of answered images that are wrong. Lower is better. Diffe
 |---|---|---|---|---|
 | Reina's runs, 40 epochs (the paper's Table 2) | 0.7 | 0.63% | 0.83% | +0.20 [-0.04, +0.46] |
 | Reina's runs, 40 epochs (the paper's Table 2) | 0.8 | 1.36% | 2.46% | +1.10 [+0.74, +1.44] |
-| Sruthilaya's first run, 40 epochs | 0.7 | 0.60% | 1.20% | +0.60 [+0.33, +0.87] |
 | Reina's runs, 40 epochs (the paper's Table 2) | 0.9 | 3.29% | 4.21% | +0.92 [+0.51, +1.36] |
-| First run, 40 epochs | 0.9 | 3.59% | 4.07% | +0.48 [+0.06, +0.92] |
-| Second run, 40 epochs | 0.9 | 3.39% | 4.14% | +0.75 [+0.33, +1.22] |
-| Third run, 40 epochs | 0.9 | 3.30% | 4.37% | +1.07 [+0.63, +1.47] |
-| Teammates' runs, 40 epochs | 0.9 | 3.29% | 4.41% | +1.12 [+0.70, +1.54] |
-| Paper-length run, 300 epochs | 0.9 | 2.29% | 3.36% | +1.07 [+0.67, +1.44] |
+| Sruthilaya, seed 1, 40 epochs | 0.9 | 3.39% | 4.14% | +0.75 [+0.33, +1.22] |
+| Sruthilaya, seed 2, 40 epochs | 0.9 | 3.30% | 4.37% | +1.07 [+0.63, +1.47] |
+| Divya (with Reina's baseline), seed 42, 40 epochs | 0.9 | 3.29% | 4.41% | +1.12 [+0.70, +1.54] |
+| Sruthilaya, 300 epochs (paper length) | 0.9 | 2.29% | 3.36% | +1.07 [+0.67, +1.44] |
 
-The classifier itself is not the problem. At full coverage the two models make similar errors: first run: 7.96% baseline vs 7.41% SelectiveNet; second run: 7.86% baseline vs 7.51% SelectiveNet; third run: 7.34% baseline vs 7.80% SelectiveNet; teammates' runs: 7.75% baseline vs 7.33% SelectiveNet; paper-length run: 6.36% baseline vs 6.67% SelectiveNet. The difference appears only when each score picks which images to answer.
+The classifier itself is not the problem. At full coverage the two models make similar errors: Sruthilaya, seed 1: 7.86% baseline vs 7.51% SelectiveNet; Sruthilaya, seed 2: 7.34% baseline vs 7.80% SelectiveNet; Reina, seed 42: 7.75% baseline vs 7.47% SelectiveNet; Divya (with Reina's baseline), seed 42: 7.75% baseline vs 7.33% SelectiveNet; Sruthilaya: 6.36% baseline vs 6.67% SelectiveNet. The difference appears only when each score picks which images to answer.
 
 ## 4 Why does the gap persist?
 

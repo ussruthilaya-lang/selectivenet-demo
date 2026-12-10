@@ -13,5 +13,6 @@
   "device": "cuda",
   "train_minutes": 4.7,
   "train_subset": null,
-  "full_coverage_test_error": 0.0935
+  "full_coverage_test_error": 0.0935,
+  "ran_by": "Sruthilaya"
 }

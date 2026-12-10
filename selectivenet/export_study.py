@@ -20,12 +20,11 @@ from .config import RESULTS_DIR, ROOT
 from .outputs import load_tag
 from .study_analysis import analyse, load_study, summary
 
-PAIRS = [("First run, 40 epochs", "baseline", "selectivenet_c0.9"),
-         ("Second run, 40 epochs", "baseline_s1", "selectivenet_c0.9_s1"),
-         ("Third run, 40 epochs", "baseline_s2", "selectivenet_c0.9_s2"),
-         ("Reina's runs, 40 epochs", "baseline_srerun", "selectivenet_c0.9_reina"),
-         ("Divya's runs, 40 epochs", "baseline_srerun", "selectivenet_c0.9_srerun"),
-         ("Paper-length run, 300 epochs", "baseline_ep300_s1", "selectivenet_c0.9_ep300_s1")]
+PAIRS = [("Sruthilaya, seed 1, 40 epochs", "baseline_s1", "selectivenet_c0.9_s1"),
+         ("Sruthilaya, seed 2, 40 epochs", "baseline_s2", "selectivenet_c0.9_s2"),
+         ("Reina, seed 42, 40 epochs", "baseline_srerun", "selectivenet_c0.9_reina"),
+         ("Divya (with Reina's baseline), seed 42, 40 epochs", "baseline_srerun", "selectivenet_c0.9_srerun"),
+         ("Sruthilaya, 300 epochs (paper length)", "baseline_ep300_s1", "selectivenet_c0.9_ep300_s1")]
 
 
 def pair_stats(b, s, c=0.9, n_boot=1000):

@@ -6,7 +6,7 @@
 %% ======================= sections/abstract.tex =======================
 \begin{abstract}
 A selective classifier may abstain on inputs it is likely to get wrong. SelectiveNet learns this decision with a dedicated selection head, and its authors report fewer errors than simply trusting the classifier's confidence. We revisit this claim on CIFAR-10 at matched coverage.
-At 80\% and 90\% coverage, the SelectiveNet errs on 1.1 and 0.9 percentage points more of the images it answers than the confidence baseline (95\% intervals exclude zero), although the two classifiers are equally accurate. The gap appeared in every independent comparison we made at 90\% coverage (0.5 to 1.1 points, six comparisons) and did not close at 300 epochs, the training length of the original work.
+At 80\% and 90\% coverage, the SelectiveNet errs on 1.1 and 0.9 percentage points more of the images it answers than the confidence baseline (95\% intervals exclude zero), although the two classifiers are equally accurate. The gap appeared in every independent comparison we made at 90\% coverage (0.75 to 1.12 points, five comparisons) and did not close at 300 epochs, the training length of the original work.
 Varying the weight of the auxiliary loss, which the original work calls essential, shows that it improves the prediction head but not the selection head.
 The learned selection score ranks mistakes worse than the confidence of the network's own prediction head in every setting we tried, and we find no evidence that a shortage of training mistakes explains it.
 Abstention by either method follows human judgments of difficulty (CIFAR-10H).
@@ -51,7 +51,7 @@ Sruthilaya built the training and evaluation pipeline and the interactive demo, 
 \label{sec:further}
 
 \paragraph{Longer training and more seeds.}
-To test whether the gap is due to our short budget, we trained one baseline and one SelectiveNet ($c=0.9$) for 300 epochs. The gap remains: SelectiveNet's selective risk is 1.07 points higher [0.67, 1.44] (3.36 versus 2.29\%). Across all six independent comparisons at 90\% coverage (three seeds of ours, two sets by teammates, and the 300-epoch pair), SelectiveNet's selective risk is higher by 0.48 [0.06, 0.92], 0.75 [0.33, 1.22], 1.07 [0.63, 1.47], 0.92 [0.51, 1.36], 1.12 [0.70, 1.54] and 1.07 [0.67, 1.44] points, so every interval excludes zero and every comparison points the same way.
+To test whether the gap is due to our short budget, we trained one baseline and one SelectiveNet ($c=0.9$) for 300 epochs. The gap remains: SelectiveNet's selective risk is 1.07 points higher [0.67, 1.44] (3.36 versus 2.29\%). Across all five independent comparisons at 90\% coverage (two seeds of ours, two runs by teammates, and the 300-epoch pair), SelectiveNet's selective risk is higher by 0.75 [0.33, 1.22], 1.07 [0.63, 1.47], 0.92 [0.51, 1.36], 1.12 [0.70, 1.54] and 1.07 [0.67, 1.44] points, so every interval excludes zero and every comparison points the same way.
 
 \paragraph{Does $g$ lack training mistakes to learn from?}
 We scored every saved model on its own training images (without augmentation) and on the test images. The error-detection AUROC of $g$ on the test images was 0.85 to 0.89 across the SelectiveNets, against 0.92 to 0.93 for the confidence of the same model, and the gap between the two did not increase as training mistakes became rarer (Table~7). At 300 epochs the models make no mistakes on the training images, and $g$ still ranks test mistakes best of all models (0.886).
@@ -81,7 +81,7 @@ Each $\alpha$ was trained once in this experiment. A second set of the same runs
 
 % 5. Section 5.1, "SelectiveNet does not outperform the baseline": replace
 %    "a second baseline trained with identical settings differs from the first by at most about 0.1 points ..." with
-As a rough check on variation over training runs, we compared the independent runs available to us. Five baselines trained with identical settings (three seeds and two reruns, on different machines) differ by up to 0.13 points at 70\% coverage, 0.10 at 80\% and 0.31 at 90\% (3.29 to 3.59\%). Five SelectiveNets trained for $c=0.9$ give 4.07 to 4.41\% at 90\% coverage. The run-to-run differences are much smaller than the gaps at 80\% and 90\%, but of the same order as the gap at 70\%; at 90\% they are comparable in size to the differences between the gaps (0.48 to 1.12 points), although every gap points the same way.
+As a rough check on variation over training runs, we compared the independent runs available to us. Four baselines trained with identical settings (two seeds of ours and two reruns by a teammate) differ by up to 0.13 points at 70\% coverage, 0.04 at 80\% and 0.10 at 90\% (3.29 to 3.39\%). Four SelectiveNets trained for $c=0.9$ give 4.14 to 4.41\% at 90\% coverage. The run-to-run differences are much smaller than the gaps at 80\% and 90\%, but of the same order as the gap at 70\%; at 90\% they are comparable in size to the differences between the gaps (0.75 to 1.12 points), although every gap points the same way.
 
 % 6. Section 5.1, same paragraph: replace
 %    "At 70% coverage, it is 0.20 points and the interval [-0.04, 0.46] includes zero, so no difference is detected." with

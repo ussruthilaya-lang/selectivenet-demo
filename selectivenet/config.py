@@ -38,3 +38,7 @@ def tag_for(model: str, coverage: Optional[float] = None, variant: str = "", see
     base = "baseline" if model == "baseline" else f"selectivenet_c{coverage}"
     parts = [v for v in (variant, alpha_variant(alpha) if model != "baseline" else "") if v]
     return base + "".join(f"_{v}" for v in parts) + ("" if seed == SEED else f"_s{seed}")
+
+
+# The main 40-epoch runs that every headline number and the demo use: Reina's baseline and SelectiveNets (c=0.8 is hers too), see results/README.md.
+MAIN_TAGS = {"baseline": "baseline_srerun", 0.7: "selectivenet_c0.7_reina", 0.8: "selectivenet_c0.8", 0.9: "selectivenet_c0.9_reina"}

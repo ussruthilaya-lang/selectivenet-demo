@@ -10,5 +10,6 @@
   "device": "cuda",
   "train_minutes": 12.1,
   "train_subset": null,
-  "full_coverage_test_error": 0.0733
+  "full_coverage_test_error": 0.0733,
+  "ran_by": "Divya"
 }

@@ -10,5 +10,6 @@
   "device": "cuda",
   "train_minutes": 11.9,
   "train_subset": null,
-  "full_coverage_test_error": 0.0775
+  "full_coverage_test_error": 0.0775,
+  "ran_by": "Reina"
 }

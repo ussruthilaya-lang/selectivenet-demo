@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .config import CLASSES, DATA_DIR, ROOT, RESULTS_DIR, TARGET_COVERAGES, tag_for
+from .config import CLASSES, DATA_DIR, MAIN_TAGS, ROOT, RESULTS_DIR, TARGET_COVERAGES, tag_for
 
 WEB_DIR = ROOT / "docs"
 MOCK_RESULTS_DIR = ROOT / "results-mock"
@@ -136,7 +136,7 @@ def main():
             build(res, images, labels, classes, mock=True)
         return
 
-    res = load_all(args.results_dir)
+    res = load_all(args.results_dir, main_tags=MAIN_TAGS)
     if res["baseline"] is None or not res["selectivenet"]:
         raise SystemExit("results/ is missing the baseline or any SelectiveNet. Train first, or use --mock.")
     from .data import load_test_images

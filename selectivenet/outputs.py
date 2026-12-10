@@ -74,7 +74,7 @@ def load_tag(tag, results_dir=RESULTS_DIR):
     return out
 
 
-def load_all(results_dir=RESULTS_DIR, coverages=TARGET_COVERAGES):
+def load_all(results_dir=RESULTS_DIR, coverages=TARGET_COVERAGES, main_tags=None):
     """
     Load every available model. Missing models are skipped (so the demo works while teammates are still training).
 
@@ -82,9 +82,14 @@ def load_all(results_dir=RESULTS_DIR, coverages=TARGET_COVERAGES):
         {'baseline': {...} or None, 'selectivenet': {0.7: {...}, 0.8: {...}, ...}}
     """
     rd = Path(results_dir)
-    baseline = load_tag("baseline", rd) if (rd / "baseline" / "test.npz").exists() else None
-    snets = {c: load_tag(tag_for("selectivenet", c), rd) for c in coverages
-             if (rd / tag_for("selectivenet", c) / "test.npz").exists()}
+    if main_tags is None and Path(results_dir) == RESULTS_DIR and not (rd / "baseline" / "test.npz").exists():
+        from .config import MAIN_TAGS                       # the canonical main folders were replaced by the teammates' runs (results/README.md)
+        main_tags = MAIN_TAGS
+    mt = main_tags or {}                                   # optional {"baseline": tag, 0.7: tag, ...}: which folders are the main runs
+    btag = mt.get("baseline", "baseline")
+    stag = lambda c: mt.get(c, tag_for("selectivenet", c))
+    baseline = load_tag(btag, rd) if (rd / btag / "test.npz").exists() else None
+    snets = {c: load_tag(stag(c), rd) for c in coverages if (rd / stag(c) / "test.npz").exists()}
     return {"baseline": baseline, "selectivenet": snets}
 
 

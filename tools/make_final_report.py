@@ -58,13 +58,14 @@ add = L.append
 # ---- main table
 rows = []
 for label, tb, ts, c in (("Reina's runs, 40 epochs (the paper's Table 2)", "baseline_srerun", "selectivenet_c0.7_reina", 0.7),
-                         ("Reina's runs, 40 epochs (the paper's Table 2)", "baseline_srerun", "selectivenet_c0.8", 0.8),
-                         ("Sruthilaya's first run, 40 epochs", "baseline", "selectivenet_c0.7", 0.7)):
+                         ("Reina's runs, 40 epochs (the paper's Table 2)", "baseline_srerun", "selectivenet_c0.8", 0.8)):
     sr, sn, d, ci = risk_at_coverage(tb, ts, c)
     rows.append((label, f"{c:.1f}", sr, sn, d, ci))
 sr, sn, d, ci = risk_at_coverage("baseline_srerun", "selectivenet_c0.9_reina", 0.9)
 rows.append(("Reina's runs, 40 epochs (the paper's Table 2)", "0.9", sr, sn, d, ci))
 for p in study["pairs"]:
+    if p["label"].startswith("Reina, seed 42"):
+        continue                                  # already the 0.9 row of the paper's Table 2 above
     rows.append((p["label"], "0.9", p["risk_sr"], p["risk_sn"], -p["gap"], (-p["ci"][1], -p["ci"][0])))
 all_excl = all(r[5][0] > 0 for r in rows)
 
@@ -103,7 +104,7 @@ for lab, c, sr, sn, d, ci in rows:
     add(f"| {lab} | {c} | {pct(sr)} | {pct(sn)} | {pts(d)} [{pts(ci[0])}, {pts(ci[1])}] |")
 add("")
 add("The classifier itself is not the problem. At full coverage the two models make similar errors: "
-    + "; ".join(f"{p['label'].split(',')[0].lower()}: {pct(p['full_err_base'])} baseline vs {pct(p['full_err_sn'])} SelectiveNet" for p in study["pairs"])
+    + "; ".join(f"{p['label'].split(', 40')[0].split(', 300')[0]}: {pct(p['full_err_base'])} baseline vs {pct(p['full_err_sn'])} SelectiveNet" for p in study["pairs"])
     + ". The difference appears only when each score picks which images to answer.\n")
 
 add("## 4 Why does the gap persist?\n")
