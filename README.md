@@ -34,7 +34,7 @@ It has four tabs that follow our abstract:
 | **1 The idea** | The abstract as four visual steps: the problem, two ways to refuse, our question, what we did, and the one-line finding (computed from the data). |
 | **2 Model internals** | One body with three heads (f predict, g select, h helper), the loss in plain words, and a live demo of how the selection head learns. |
 | **3 Results & demo** | A coverage slider over thousands of CIFAR-10 images with an inspector (hover or click an image), the paper's Table 2 next to our measured numbers, risk-coverage curves, per-class failures, and the paper's claims tested. |
-| **4 Extension** | Blur, noise and occlusion on our trained models: how confidence, the selection score and the accept/refuse decision change. |
+| **4 Extension** | Blur, noise, occlusion and mist (never seen in training) on models trained on clean vs damaged images: how confidence and the selection score behave, why the selector loses, and what it is good at (noticing damage). Plus an interactive "pick an image, make it worse" panel. |
 
 Training stays in notebooks/Colab; the page only loads the saved results, so it needs no GPU and no server.
 
