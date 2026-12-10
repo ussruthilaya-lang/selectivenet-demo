@@ -1,49 +1,56 @@
-/* Tab 2, "Model internals": the architecture in one picture (from the abstract: a shared representation with prediction,
- * selection and auxiliary heads) and the loss in plain words. The learning demo (b7) and the per-image inspector follow. OWNER: Divya (seeded by Sruthilaya). */
+/* Tab 2, "The model": the architecture with every symbol named, and one real image followed through both methods.
+ * Every number in the example comes from the loaded results (nothing typed by hand). OWNER: Sruthilaya (seeded earlier by Divya). */
 Panels.register("b2a", function (el, ctx) {
   el.innerHTML = `
-    <div class="label">MODEL INTERNALS</div>
-    <h2>One body, three heads</h2>
-    <div class="arch">
-      <div class="a-col"><div class="a-box a-in">image<small>32 × 32 × 3</small></div></div>
-      <div class="a-arrow">→</div>
-      <div class="a-col"><div class="a-box a-body">shared body<small>six 3×3 convolutions, then a 512-number summary of the image</small></div></div>
-      <div class="a-arrow">→</div>
-      <div class="a-col a-heads">
-        <div class="a-box a-f"><b>f</b> predict<small>which of the 10 classes</small></div>
-        <div class="a-box a-g"><b>g</b> select<small>answer this one? a score from 0 to 1</small></div>
-        <div class="a-box a-h"><b>h</b> helper<small>only used while training</small></div>
+    <div class="label">THE MODEL</div>
+    <h2>How an image goes through, and what is calculated</h2>
+    <div class="m2">
+      <div class="m2-l">
+        <div class="m2-flow">
+          <div class="m2-b in"><b>x</b><small>image<br>32×32×3</small></div><span>→</span>
+          <div class="m2-b body"><b>body</b><small>6 conv layers<br>→ z: 512 numbers</small></div><span>→</span>
+          <div class="m2-heads">
+            <div class="m2-b f"><b>f(z) = p</b><small>10 class probabilities<br>confidence = largest p</small></div>
+            <div class="m2-b g"><b>g(z) = s</b><small>score from 0 to 1<br>“answer this one?”</small></div>
+            <div class="m2-b h"><b>h(z)</b><small>helper, used only<br>while training</small></div>
+          </div>
+        </div>
+        <ul class="m2-key">
+          <li><b>Coverage c</b>: the share of images we want answered (e.g. 0.8).</li>
+          <li><b>Cutoff τ</b>: answer if the score is at least τ; τ is set so exactly c of images pass.</li>
+          <li><b>Training:</b> selective risk (wrong answers, weighted by s) + a penalty if fewer than c are answered, mixed with the helper loss by α.</li>
+          <li><b>Baseline:</b> the same body and f, with no g and no h. It uses the confidence as its score.</li>
+        </ul>
+        <p class="m2-why"><b>The paper’s argument:</b> confidence is a by-product, since f was never trained to decide whether to answer. g is trained for that decision, with the target coverage inside the loss.</p>
       </div>
-    </div>
-    <div class="cards">
-      <div class="card"><span>Selective risk</span><small>how wrong the answers are, weighted by how much <em>g</em> wants to answer each image</small></div>
-      <div class="card"><span>Coverage penalty</span><small>costs nothing while the network answers enough images, and a lot once it answers too few</small></div>
-      <div class="card"><span>Helper loss</span><small>keeps the body learning from <em>every</em> image, so it cannot give up on the hard ones</small></div>
-    </div>
-    <h3>Two scores for the same image</h3>
-    <div class="ways">
-      <div class="way sr"><b>Confidence</b> · the baseline’s score
-        <p class="fine">Read from <em>f</em>: the highest of its 10 probabilities, such as 0.90 for “dog 90%, cat 8%, frog 2%”. <em>f</em> was never trained to say whether to answer, so this is a by-product.</p></div>
-      <div class="way sn"><b>g</b> · SelectiveNet’s score
-        <p class="fine">A small extra network that reads the same 512-number summary as <em>f</em> (one hidden layer, then one number from 0 to 1). It is trained to be high on images the model should answer, using the loss below.</p></div>
-    </div>
-    <p class="note">Both turn into a decision the same way: pick a cutoff so that the share of images you want answered gets through, and refuse the rest.</p>
-    <div id="b2a-ex" class="exrow"></div>
-    <p class="lede">The baseline has the same body and the same <em>f</em>, with no <em>g</em> and no <em>h</em>. Any difference between the two comes from how they were trained and how they decide to refuse. Click an image in the Results &amp; demo tab to see what <em>f</em> and <em>g</em> computed for it.</p>`;
+      <div class="m2-r" id="m2-ex"></div>
+    </div>`;
 
   // one real image where the two scores disagree (the first such image in the display sample), computed from the loaded results
-  const d = ctx.derive(0.8), D = ctx.data, SN = D.selectivenet[d.key], B = D.baseline, ex = el.querySelector("#b2a-ex"), pc = Viz.pct;
+  const d = ctx.derive(0.8), D = ctx.data, SN = D.selectivenet[d.key], B = D.baseline, box = el.querySelector("#m2-ex");
   const dis = D.sample.map((i, k) => k).filter(k => d.sr.accept[D.sample[k]] !== d.sn.accept[D.sample[k]]);
   const k = dis.find(k => d.sr.accept[D.sample[k]] && ctx.errSR[D.sample[k]]) ?? dis[0];
-  if (k !== undefined) {
-    const i = D.sample[k], top = P => P.indexOf(Math.max(...P)), gv = 1 / (1 + Math.exp(-SN.test_g[i])), cut = 1 / (1 + Math.exp(-d.tauSN));
-    const says = (a, w) => `<b class="${a ? "ok" : ""}">${a ? "answers" : "refuses"}</b>`;
-    ex.appendChild(Viz.thumb(ctx, k, 72));
-    const txt = document.createElement("div");
-    txt.innerHTML = `<b>An example where g catches a confident mistake</b> (the first one in the sample; it is not typical) at 80% coverage: a picture of a <b>${ctx.classes[D.y[i]]}</b>, which the baseline calls <b>${ctx.classes[top(B.probs[k])]}</b>.<br>
-      Confidence is <b>${B.test_sr[i].toFixed(2)}</b> (cutoff ${d.tauSR.toFixed(2)}), so confidence rejection ${says(d.sr.accept[i])}.
-      g is <b>${gv.toFixed(2)}</b> (cutoff ${cut.toFixed(2)}), so SelectiveNet ${says(d.sn.accept[i])}.
-      <span class="fine">How often each score is right overall is what the Results tab measures.</span>`;
-    ex.appendChild(txt);
-  }
+  if (k === undefined) { box.innerHTML = "<p class='note'>No example where the two scores disagree in this sample.</p>"; return; }
+  const i = D.sample[k], P = B.probs[k], order = P.map((p, j) => j).sort((a, b) => P[b] - P[a]).slice(0, 3);
+  const gv = 1 / (1 + Math.exp(-SN.test_g[i])), cut = 1 / (1 + Math.exp(-d.tauSN)), conf = B.test_sr[i], pred = ctx.classes[order[0]], truth = ctx.classes[D.y[i]];
+  const verdict = a => `<b class="${a ? "bad-t" : "ok-t"}">${a ? "answers" : "refuses"}</b>`;
+  box.innerHTML = `
+    <div class="m2-ex-h">One real test image, at 80% coverage</div>
+    <div class="m2-ex-top"><span id="m2-th"></span><div>True label: <b>${truth}</b>.<br><small>It is one of the few where the two scores disagree, picked to show the idea. It is not typical.</small></div></div>
+    <div class="m2-ex-cols">
+      <div class="m2-way sr"><b>Confidence (baseline)</b>
+        <ol>
+          <li>f gives probabilities: ${order.map(j => `${ctx.classes[j]} ${P[j].toFixed(2)}`).join(", ")}</li>
+          <li>confidence = largest p = <b>${conf.toFixed(2)}</b></li>
+          <li>cutoff τ = ${d.tauSR.toFixed(2)}, so it ${verdict(d.sr.accept[i])}: says <b>${pred}</b>${pred === truth ? "" : ", which is wrong"}</li>
+        </ol></div>
+      <div class="m2-way sn"><b>SelectiveNet</b>
+        <ol>
+          <li>g reads the same z and gives <b>s = ${gv.toFixed(2)}</b></li>
+          <li>cutoff τ = ${cut.toFixed(2)}</li>
+          <li>s ${gv >= cut ? "≥" : "<"} τ, so it ${verdict(d.sn.accept[i])}${d.sn.accept[i] ? "" : ": the mistake is avoided"}</li>
+        </ol></div>
+    </div>
+    <p class="m2-fine">How often this happens overall is measured in <a href="#demo">The demo</a> tab.</p>`;
+  box.querySelector("#m2-th").appendChild(Viz.thumb(ctx, k, 96));
 });

@@ -27,7 +27,7 @@ Text to paste is in [`report/overleaf_sections.tex`](report/overleaf_sections.te
 
 **Fill in**
 - [ ] Author names and emails (title block in the main `.tex`)
-- [ ] "Who did what" statement (confirm each person's parts)
+- [ ] "Who did what" (poster header and paper "Contributions" paragraph are drafted: each person confirm their line)
 - [ ] Reference for "Feng et al., ICLR 2023" if the paper cites it (it is on the poster, not in the reference list)
 - [ ] Decide whether to add a fourth question to the Introduction (longer training, seeds, damaged images)
 - [ ] Add links: code repository and the live demo (once GitHub Pages is on)

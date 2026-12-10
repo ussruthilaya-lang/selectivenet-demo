@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When Should a Model Say I Don't Know</title>
 <meta name="description" content="Interactive demo: which images a vision model answers or refuses (SelectiveNet vs confidence rejection).">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="mock" class="mock" hidden>⚠ MOCK DATA: synthetic, not results from a trained model.</div>
@@ -20,17 +20,18 @@
 
 <nav id="tabs" class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-tab="idea" data-sec="b0"><i>1</i>The idea</button>
-  <button role="tab" data-tab="internals" data-sec="b2a b7"><i>2</i>Model internals</button>
-  <button role="tab" data-tab="results" data-sec="b1 b3p b3 b4 b6"><i>3</i>Results &amp; demo</button>
-  <button role="tab" data-tab="extension" data-sec="b5s b5"><i>4</i>Extension</button>
+  <button role="tab" data-tab="model" data-sec="b2a"><i>2</i>The model</button>
+  <button role="tab" data-tab="demo" data-sec="b1"><i>3</i>The demo</button>
+  <button role="tab" data-tab="results" data-sec="b3p b3 b4 b6"><i>4</i>Results</button>
+  <button role="tab" data-tab="extension" data-sec="b5s b5"><i>5</i>Extension</button>
 </nav>
 
 <main>
   <div id="loading" class="card">Loading…</div>
   <section id="b0"></section>
   <section id="b2a"></section>
-  <section id="b7"></section>
   <section id="b1"></section>
+  <section id="b1h" hidden></section>
   <section id="b3p"></section>
   <section id="b3"></section>
   <section id="b4"></section>
@@ -45,23 +46,23 @@
 
 <footer><a href="https://proceedings.mlr.press/v97/geifman19a.html">SelectiveNet · Geifman &amp; El-Yaniv, ICML 2019</a></footer>
 
-<script src="core.js?v=7"></script>
-<script src="depth.js?v=7"></script>
-<script src="viz.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="panels/b0_abstract.js?v=7"></script>
-<script src="panels/b2a_architecture.js?v=7"></script>
-<script src="panels/b3_paper.js?v=7"></script>
-<script src="panels/b1_slider.js?v=7"></script>
-<script src="panels/b2_inside.js?v=7"></script>
-<script src="panels/b7_learns.js?v=7"></script>
-<script src="panels/b3_better.js?v=7"></script>
-<script src="panels/b4_failures.js?v=7"></script>
-<script src="panels/b5_study.js?v=7"></script>
-<script src="panels/b5_corruption.js?v=7"></script>
-<script src="panels/b6_reina.js?v=7"></script>
-<script src="panels/b6_divya.js?v=7"></script>
-<script src="panels/b6_sruthi.js?v=7"></script>
-<script src="tabs.js?v=7"></script>
+<script src="core.js?v=15"></script>
+<script src="depth.js?v=15"></script>
+<script src="viz.js?v=15"></script>
+<script src="app.js?v=15"></script>
+<script src="panels/b0_abstract.js?v=15"></script>
+<script src="panels/b2a_architecture.js?v=15"></script>
+<script src="panels/b3_paper.js?v=15"></script>
+<script src="panels/b1_slider.js?v=15"></script>
+<script src="panels/b1h_highlights.js?v=15"></script>
+<script src="panels/b2_inside.js?v=15"></script>
+<script src="panels/b3_better.js?v=15"></script>
+<script src="panels/b4_failures.js?v=15"></script>
+<script src="panels/b5_study.js?v=15"></script>
+<script src="panels/b5_corruption.js?v=15"></script>
+<script src="panels/b6_reina.js?v=15"></script>
+<script src="panels/b6_divya.js?v=15"></script>
+<script src="panels/b6_sruthi.js?v=15"></script>
+<script src="tabs.js?v=15"></script>
 </body>
 </html>

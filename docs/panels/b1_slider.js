@@ -14,10 +14,12 @@ Panels.register("b1", function (el, ctx) {
   const view = { ...VIEW0 };
 
   el.innerHTML = `
-    <div class="label">THE DECISION</div>
+    <div class="label">THE DEMO</div>
     <h2>Who gets answered?</h2>
-    <div class="split">
+    <div class="split demo3">
+      <div class="side" id="b1-side"><div id="b1-hl"></div></div>
       <div class="main">
+        <div class="label">TRY IT YOURSELF</div>
         <div class="controls">
           <label>Coverage <output id="b1-cov"></output><input id="b1-slider" type="range" min="50" max="100" value="80"></label>
           <div class="seg" id="b1-view">
@@ -35,8 +37,8 @@ Panels.register("b1", function (el, ctx) {
         <div class="gridwrap"><canvas id="b1-canvas" width="${W}" height="100"></canvas></div>
         <div class="legend" id="b1-legend"></div>
         <p class="fine">drag to tilt · hover to inspect · click to pin</p>
+        <aside id="b2" class="inspector"></aside>
       </div>
-      <aside id="b2" class="inspector"></aside>
     </div>`;
 
   const cv = el.querySelector("#b1-canvas"), g2 = cv.getContext("2d");

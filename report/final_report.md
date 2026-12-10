@@ -48,10 +48,10 @@ We tested one explanation at a time.
 
 | Helper weight α | Full-coverage error | Risk using g | Risk using confidence | g ranks mistakes (AUROC) |
 |---|---|---|---|---|
-| 1.0 | 9.17% | 2.80% | 1.88% | 0.891 |
-| 0.75 | 8.12% | 2.23% | 1.49% | 0.892 |
+| 1.0 | 9.21% | 2.75% | 1.66% | 0.887 |
+| 0.75 | 8.10% | 2.56% | 1.30% | 0.891 |
 | 0.5 | 7.60% | 2.46% | 1.33% | 0.886 |
-| 0.25 | 7.72% | 2.37% | 1.37% | 0.883 |
+| 0.25 | 7.67% | 2.47% | 1.21% | 0.884 |
 
 Confidence beats g at every α. The helper does help the classifier (error rises when it is removed), but not the selector. One seed, so small differences among 0.25, 0.5 and 0.75 are noise.
 

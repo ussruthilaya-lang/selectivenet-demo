@@ -116,7 +116,7 @@ add(f"2. **The helper head.** Removing it (α = 1) moves SelectiveNet's risk fro
 # alpha sweep
 sweep = []
 for a, t in ((1.0, "noaux"), (0.75, "a0.75"), (0.5, None), (0.25, "a0.25")):
-    tag = "selectivenet_c0.8" + (f"_{t}" if t else "")
+    tag = "selectivenet_c0.8" + (f"_{t}_reina" if t else "")
     if (R / tag / "test.npz").exists():
         d = load_tag(tag)
         tau = metrics.calibrate_threshold(d["val"]["g_logit"], 0.8)

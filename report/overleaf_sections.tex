@@ -43,6 +43,9 @@ We revisited SelectiveNet on CIFAR-10 and found that, at matched coverage, a lea
 \item \emph{Random label flips} used to test whether $g$ finds wrong labels are easier to detect than real labeling errors, and the loss it was compared with sees the label while $g$ does not.
 \end{itemize}
 
+\section*{Contributions}
+Sruthilaya built the training and evaluation pipeline and the interactive demo, and ran the extra seeds, the 300-epoch comparison, the training-mistake diagnostics, and the damaged-image and wrong-label tests. Reina ran the main 40-epoch comparison and the helper-weight experiment and wrote the evaluation tables and plots. Divya built the model-internals panels, the calibration and coverage checks, and the poster. All three wrote and reviewed the paper.
+
 %% ======================= new subsection for Section 5 =======================
 \subsection{Further checks: training length, seeds, training mistakes, damaged images (exploratory)}
 \label{sec:further}
