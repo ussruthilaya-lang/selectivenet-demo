@@ -21,7 +21,7 @@ Panels.register("b2", function (el, ctx) {
     return (lossCache[key] = { losses, st: Core.tugState(losses, z, +key, LAMBDA) });
   }
 
-  el.innerHTML = `<div class="label">Inside the model</div><div id="b2-body"></div>`;
+  el.innerHTML = `<div class="label">The image you point at</div><div id="b2-body"></div>`;
   const body = el.querySelector("#b2-body");
 
   const rows = (probs, truth, color) => {
@@ -47,13 +47,10 @@ Panels.register("b2", function (el, ctx) {
     body.innerHTML = `
       <div class="pic"><canvas id="b2-img" width="96" height="96"></canvas>
         <div>true class<br><b>${ctx.classes[truth]}</b><br><small>${pinned && state.selected === k ? "pinned" : "preview"}</small></div></div>
-      <div class="chain">image → body → <b>f</b> · <b>g</b> · <i>h</i></div>
       <div class="head f"><b>SelectiveNet</b>
         ${rows(SN.probs[k], truth, C.sn)}
         <div class="gauge"><i style="left:${(100 * rankG).toFixed(1)}%"></i><u style="left:${cut}%"></u></div>
-        <small>g = ${g.toFixed(2)}</small> ${badge(aSN, ctx.errSN[key][i])}
-        <div class="lossrow" title="${why}"><small>loss ℓ = ${li.toFixed(2)} · cutoff ℓ* = ${lstar.toFixed(2)}</small><br>
-          <small>${up ? "↑ training pushes g up: loss below ℓ*" : "↓ training pushes g down: loss above ℓ*"}</small></div></div>
+        <small>g = ${g.toFixed(2)}</small> ${badge(aSN, ctx.errSN[key][i])}</div>
       <div class="head base"><b>Confidence only</b>
         ${rows(B.probs[k], truth, C.sr)}
         <div class="gauge"><i style="left:${(100 * rankK).toFixed(1)}%"></i><u style="left:${cut}%"></u></div>

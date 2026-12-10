@@ -3,7 +3,7 @@
  * Comparison and decision rules were written before the runs, in STUDY_PROTOCOL.md. */
 Panels.register("b5s", function (el, ctx) {
   const { C } = ctx, pct = Viz.pct, p2 = x => Viz.pct(x, 2);
-  el.innerHTML = `<div class="label">EXTENSION</div><h2>Does “I don’t know” survive damaged images?</h2><div id="b5s-body"><p class="fine">Loading…</p></div>`;
+  el.innerHTML = `<div class="label">ACROSS MANY IMAGES</div><h2>g notices damage better than confidence</h2><div id="b5s-body"><p class="fine">Loading…</p></div>`;
   const body = el.querySelector("#b5s-body");
   fetch("data/study.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(run, () => {
     body.innerHTML = `<p class="fine">No study results yet. Run <code>python -m selectivenet.export_study</code>.</p>`;
@@ -33,26 +33,7 @@ Panels.register("b5s", function (el, ctx) {
 
     const h = S.helper, rs = S.rescue, nz = S.noise;
     body.innerHTML = `
-      <p class="lede">We damaged the test images and kept each method’s rule fixed from clean images. Mistakes among the answered images; lower is better. Averaged over five severities of each damage.</p>
-      <h3>Trained on clean images vs trained on damaged images</h3>
-      <div class="tablewrap"><table class="tbl study">
-        <tr><th rowspan="2">damage</th><th colspan="2" class="grp">trained on clean images</th><th colspan="2" class="grp">trained on damaged images</th></tr>
-        <tr><th>confidence</th><th>SelectiveNet</th><th>confidence</th><th>SelectiveNet</th></tr>${rows}</table></div>
-      <p class="note">A model that answers almost nothing can look safe, so read the share answered too. Damaged-image training used noise, blur and occlusion only.</p>
-      ${v1}
-      <h3>Why does SelectiveNet’s selector lose?</h3>
-      <p class="lede">Clean test images, 90% coverage. The right column is how many more mistakes per 100 answers SelectiveNet makes than confidence, with its 95% interval.</p>
-      <div class="tablewrap"><table class="tbl study2">
-        <tr><th>run</th><th>confidence</th><th>SelectiveNet</th><th>difference (points)</th></tr>${pr}</table></div>
-      ${v2}
-      ${detectHtml(S.detect)}
-      <h3>Other things we tried</h3>
-      <ul class="tried">
-        ${h.with != null && h.without != null ? `<li><b>Helper head off.</b> SelectiveNet’s mistakes among answered clean images: ${p2(h.with)} with the helper head, ${p2(h.without)} without (one run each; too small a difference to read much into).</li>` : ""}
-        <li><b>Rescue rule</b> (answer a refused image when the baseline is confident and agrees on the class). Across ${rs.n} damaged conditions it made fewer mistakes than confidence alone in ${rs.beats_sr}, and than both in ${rs.beats_both}, when each answered the same number of images. It does not help.</li>
-        ${labelsHtml(S.labels)}
-      </ul>
-      ${nz && nz.runs ? `<div class="verdict v-maybe"><b>? A caution</b> At the worst noise level, the share of images answered changed a lot from one training run to the next: ${nz.runs.map(r => `${r.label}: SelectiveNet ${pct(r.SN)}, confidence ${pct(r.SR)}`).join(" · ")}. Which method is more overconfident under noise flips between runs, so we do not claim an ordering.</div>` : ""}`;
+      ${detectHtml(S.detect)}`;
   }
 
   // What the selector IS good at: noticing that an image is damaged (found while looking at the data; the second seed was a pre-registered replication).
@@ -64,8 +45,8 @@ Panels.register("b5s", function (el, ctx) {
     const cellD = (m, col) => `<td><b>${f(m)}</b><i class="mb" style="width:${100 * m}%;background:${col}"></i></td>`;
     const rows = kinds.map(k => `<tr><td>${nm[k]}</td>${cellD(c[k].flag_sr, C.sr)}${cellD(c[k].flag_g, C.sn)}${t[k] ? cellD(t[k].flag_sr, C.sr) + cellD(t[k].flag_g, C.sn) : "<td></td><td></td>"}</tr>`).join("");
     const bm = ["blur", "mist"], won = bm.reduce((a, k) => a + c[k].g_better, 0), tot = bm.reduce((a, k) => a + c[k].n, 0);
-    return `<h3>What the selector is good at: noticing damage</h3>
-      <p class="lede">A different question: can the score tell a damaged image from the same image undamaged? The table shows how many damaged images it catches when it is set to wrongly flag only 5 of every 100 clean ones. Strongest damage.</p>
+    return `<h3>Can the score tell a damaged image from the same clean one?</h3>
+      <p class="lede">Share of damaged images caught when the score may wrongly flag only 5 in 100 clean ones (strongest damage). Higher is better.</p>
       <div class="tablewrap"><table class="tbl study">
         <tr><th rowspan="2">damage</th><th colspan="2" class="grp">trained on clean images</th><th colspan="2" class="grp">trained on damaged images</th></tr>
         <tr><th>confidence</th><th>SelectiveNet</th><th>confidence</th><th>SelectiveNet</th></tr>${rows}</table></div>

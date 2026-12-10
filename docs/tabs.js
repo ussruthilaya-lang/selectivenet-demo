@@ -15,7 +15,7 @@
     fit(b.dataset.tab);
   }
   // Tabs 1 and 2 are meant to be presented: no scrolling. The header shrinks and the panel is scaled down only if it is taller than the window.
-  const FIT = ["idea", "model"]; let cur = "idea", busy = false;
+  const FIT = ["idea", "model", "results"]; let cur = "idea", busy = false;
   function fit(tab) {
     if (tab) cur = tab;
     document.body.classList.toggle("fit", FIT.includes(cur));

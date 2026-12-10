@@ -17,7 +17,7 @@ Panels.register("b1", function (el, ctx) {
     <div class="label">THE DEMO</div>
     <h2>Who gets answered?</h2>
     <div class="split demo3">
-      <div class="side" id="b1-side"><div id="b1-hl"></div></div>
+      <div class="side" id="b1-side"><div id="b1-hl"></div><aside id="b2" class="inspector"></aside></div>
       <div class="main">
         <div class="label">TRY IT YOURSELF</div>
         <div class="controls">
@@ -36,8 +36,7 @@ Panels.register("b1", function (el, ctx) {
         <div class="cards" id="b1-cards"></div>
         <div class="gridwrap"><canvas id="b1-canvas" width="${W}" height="100"></canvas></div>
         <div class="legend" id="b1-legend"></div>
-        <p class="fine">drag to tilt · hover to inspect · click to pin</p>
-        <aside id="b2" class="inspector"></aside>
+        <p class="fine">hover an image to inspect it · click to pin · drag to tilt</p>
       </div>
     </div>`;
 
@@ -110,11 +109,8 @@ Panels.register("b1", function (el, ctx) {
     for (let i = 0; i < err.length; i++) if (inF(i)) { if (err[i]) { total++; if (!me.accept[i]) caught++; } if (d.sn.accept[i] !== d.sr.accept[i]) differ++; }
     const pct = x => (100 * x).toFixed(1) + "%";
     el.querySelector("#b1-cards").innerHTML = `
-      ${focused() ? `<p class="fine focusnote">Cats and dogs only: the ${tSR.n.toLocaleString()} test cats and dogs, same thresholds as before. This is the hardest pair in CIFAR-10, so mistakes are more common.</p>` : ""}
-      <div class="card sr"><span>Confidence only</span><b>${pct(tSR.risk)}</b><small>risk · coverage ${pct(tSR.cov)}</small></div>
-      <div class="card sn"><span>SelectiveNet (c=${d.key})</span><b>${pct(tSN.risk)}</b><small>risk · coverage ${pct(tSN.cov)}</small></div>
-      <div class="card"><span>Mistakes caught</span><b>${caught.toLocaleString()} of ${total.toLocaleString()}</b><small>wrong answers refused</small></div>
-      <div class="card"><span>Methods disagree on</span><b>${differ.toLocaleString()}</b><small>images</small></div>`;
+      <div class="card sr"><span>Confidence only</span><b>${pct(tSR.risk)}</b><small>of its answers are wrong</small></div>
+      <div class="card sn"><span>SelectiveNet</span><b>${pct(tSN.risk)}</b><small>of its answers are wrong</small></div>`;
     el.querySelector("#b1-legend").innerHTML = v === "compare"
       ? `<i style="background:${C.sn}"></i> SelectiveNet only &nbsp; <i style="background:${C.sr}"></i> confidence only &nbsp; <i class="plain"></i> both &nbsp; <i class="dim"></i> neither`
       : `<i style="background:${C.bad}"></i> wrong answer &nbsp; <i class="plain"></i> answered (standing) &nbsp; <i class="dim"></i> refused (flat)`;

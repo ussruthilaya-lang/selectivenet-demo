@@ -14,24 +14,19 @@ Panels.register("b1h", function (el, ctx) {
   const strip = (ids, err) => { const s = document.createElement("div"); s.className = "hl-strip";
     ids.filter(i => pos.has(i)).slice(0, 6).forEach(i => { const t = Viz.thumb(ctx, pos.get(i), 44); t.className += err[i] ? " bad" : " good"; s.appendChild(t); }); return s; };
   host.innerHTML = `
-    <div class="label">THE DEFAULT VIEW · 80% COVERAGE</div>
-    <div class="hl-step"><b>1 · Same share answered.</b> Confidence answers ${aSR.toLocaleString()} and SelectiveNet ${aSN.toLocaleString()} of ${N.toLocaleString()} test images, so the comparison is fair.</div>
-    <div class="hl-step"><b>2 · Count the wrong answers.</b>
-      <div class="hl-bars">
-        <div><span class="sr-t">Confidence</span><i style="width:${100 * wSR / Math.max(wSR, wSN)}%" class="sr"></i><b>${wSR}</b></div>
-        <div><span class="sn-t">SelectiveNet</span><i style="width:${100 * wSN / Math.max(wSR, wSN)}%" class="sn"></i><b>${wSN}</b></div>
-      </div>
-      <small>${fewer === "confidence" ? "Confidence" : "SelectiveNet"} makes ${m} fewer mistakes (${pc(wSR / aSR)} of its answers wrong, against ${pc(wSN / aSN)}).</small></div>
-    <div class="hl-step"><b>3 · Where they differ.</b> ${(onlySR.length + onlySN.length).toLocaleString()} images are answered by only one method.
+    <div class="label">AN EXAMPLE · 80% COVERAGE</div>
+    <p class="hl-lead">Both methods answer about 80% of the ${N.toLocaleString()} test images. Who is wrong more often?</p>
+    <div class="hl-bars">
+      <div><span class="sr-t">Confidence</span><i style="width:${100 * wSR / Math.max(wSR, wSN)}%" class="sr"></i><b>${wSR}</b></div>
+      <div><span class="sn-t">SelectiveNet</span><i style="width:${100 * wSN / Math.max(wSR, wSN)}%" class="sn"></i><b>${wSN}</b></div>
+    </div>
+    <p class="hl-small">wrong answers. ${fewer === "confidence" ? "Confidence" : "SelectiveNet"} makes ${m} fewer (${pc(wSR / aSR)} of its answers wrong, against ${pc(wSN / aSN)}).</p>
+    <div class="hl-step"><b>The images they disagree on</b> (${(onlySR.length + onlySN.length).toLocaleString()} in all):
       <div class="hl-two">
-        <div><small class="sr-t">only confidence answers</small><div id="hl-a"></div><small>${pc(rSR / Math.max(1, onlySR.length))} of these are right</small></div>
-        <div><small class="sn-t">only SelectiveNet answers</small><div id="hl-b"></div><small>${pc(rSN / Math.max(1, onlySN.length))} of these are right</small></div>
+        <div><small class="sr-t">only confidence answers</small><div id="hl-a"></div><small>${pc(rSR / Math.max(1, onlySR.length))} right</small></div>
+        <div><small class="sn-t">only SelectiveNet answers</small><div id="hl-b"></div><small>${pc(rSN / Math.max(1, onlySN.length))} right</small></div>
       </div>
-      <small class="hl-key"><i class="g"></i>right <i class="r"></i>wrong</small></div>
-    <div class="hl-try"><b>Try on the right</b><ul>
-      <li>Set <em>Compare</em> and find images only one method answers.</li>
-      <li>Drag coverage to 100%: both answer everything, so they are equal.</li>
-      <li>Click an image to see what f and g computed.</li></ul></div>`;
+      <small class="hl-key"><i class="g"></i>right <i class="r"></i>wrong</small></div>`;
   host.querySelector("#hl-a").appendChild(strip(onlySR, eSR));
   host.querySelector("#hl-b").appendChild(strip(onlySN, eSN));
 });

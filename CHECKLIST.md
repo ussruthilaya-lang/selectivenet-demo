@@ -66,3 +66,11 @@ Text to paste is in [`report/overleaf_sections.tex`](report/overleaf_sections.te
 
 ## Deadlines (fill in)
 - Paper: ____   Page: ____   Poster: ____   Slides: ____   Presentation date: ____
+
+## 6. Delete after the demo is frozen and deployed (decided: keep for now)
+- [ ] `docs/panels/b7_learns.js`, `parked/` (not loaded)
+- [ ] `checkpoints/selectivenet_c0.8.pt` (13 MB, Reina's weights; ask her first)
+- [ ] Panels no longer loaded after the tab rebuild: `b1_slider.js`, `b1h_highlights.js`, `b3_paper.js`, `b3_better.js`, `b4_failures.js`, `b6_reina.js`, `b6_divya.js`, `b6_sruthi.js` (Reina and Divya own `b6_reina.js`, `b6_divya.js`, `b3_better.js`, tell them first)
+- [ ] `report/divya_part.md`, `notebooks/train_reina_colab.ipynb` (teammates' call)
+- [ ] `hpc/alpha_sweep.sbatch`, `hpc/train_long.sbatch`, `hpc/submit_long.sh`, `tools/extract_handoff.py` (update `hpc/README.md` if removed)
+- Keep: the frozen peer-review packet in `report/`, `data/`, mock folders, `explainer.ipynb`, `demo.ipynb`

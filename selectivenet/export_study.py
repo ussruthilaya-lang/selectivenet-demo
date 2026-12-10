@@ -67,6 +67,10 @@ def build(results_dir=RESULTS_DIR):
     helper = {"with": clean.get(("clean-trained", "SN")), "with_sr_on_f": clean.get(("clean-trained", "SR_on_f")),
               "without": clean.get(("no-helper", "SN")), "without_sr_on_f": clean.get(("no-helper", "SR_on_f"))}
     out = {"coverage": 0.9, "damage": damage, "pairs": pairs, "helper": helper, "rescue": count_rescue(rows)}
+    from .config import MAIN_TAGS                                    # the same model scored two ways at 80% coverage (Reina's c=0.8 and baseline)
+    if all((rd / MAIN_TAGS[k] / "test.npz").exists() for k in ("baseline", 0.8)):
+        s80 = pair_stats(load_tag(MAIN_TAGS["baseline"], rd), load_tag(MAIN_TAGS[0.8], rd), c=0.8)
+        out["head80"] = {"baseline_conf": s80["risk_sr"], "selectivenet_g": s80["risk_sn"], "selectivenet_own_conf": s80["risk_sr_on_f"]}
     shift = rd / "shift.csv"
     worst = [r for r in rows if r["arm"] == "clean-trained" and r["kind"] == "noise" and r["method"] in ("SR", "SN")]
     if shift.exists() and worst:
